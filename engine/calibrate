@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e;cd "$(dirname "$0")/.."
+export PHOTO_CALIBRATION=calibration4
+OUT_DIR=build/cal-web node build.mjs --qa
+SITE=build/cal-web W=730 H=820 OUT=calibration4 CASES="$(node -e 'console.log(JSON.stringify(require("./engine/calibration.json").map(([k,v])=>[k,{zoom:1.13,panY:-3,...v}])))')" node tests/renders.mjs
+QA=calibration4 node tests/detector.mjs
+node tests/detector.mjs
+engine/run engine/photo_map.py
+node engine/basis.mjs
+node tests/inversion.mjs

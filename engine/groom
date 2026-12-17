@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+NODE=node
+if [ -x ./runtime/node ]; then NODE=./runtime/node;fi
+"$NODE" engine/guide_dump.mjs
+engine/run engine/groom_fit.py
+

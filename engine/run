@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eo pipefail
+cd "$(dirname "$0")/.."
+source engine/gl.sh
+export LP_NUM_THREADS=6 OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 PYTHONPATH=engine
+if [ -f ./python/bin/python3.11 ]; then PYTHONPATH=engine:lib:.venv/lib/python3.11/site-packages exec ./python/bin/python3.11 "$@"; fi
+exec .venv/bin/python "$@"

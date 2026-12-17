@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#f4f6f9">
+<title>相形 · Forma 7.6 ｜ 造型与实测</title><link rel="icon" href="data:,">
+<style>/* CSS */</style>
+</head>
+<body>
+<header>
+ <div class="wrap header">
+  <a class="brand" href="#lift" aria-label="相形，女士造型对照"><!-- LOGO --><b>Forma</b><span>7.6</span></a>
+  <nav aria-label="实测内容">
+   <a href="#lift">蓬松度对照</a><a href="#catalog">发型图册</a><a href="#planes">头面转折</a><a href="#study">精度实测</a><a href="#scalp">遮发测试</a>
+  </nav>
+  <a class="studio" href="Forma-v7.6.html" target="_blank" rel="noopener">打开工作室</a>
+ </div>
+</header>
+<main class="wrap">
+<section id="lift" aria-labelledby="liftTitle">
+ <div class="heading">
+  <div><p class="eyebrow">女士造型 · 同一头模</p><h1 id="liftTitle">从发根到发尾</h1></div>
+  <div class="switches" id="layout"></div>
+ </div>
+ <div class="layout">
+   <div>
+    <div class="stage duoframe" id="twins"></div>
+    <div class="line footer"><div class="switches" id="liftAngles"></div><span>固定姿态、光照和焦距</span></div>
+   </div>
+   <aside class="chooser">
+    <div class="choice" id="cuts"></div>
+    <div class="info">
+     <div class="line"><h2 id="cutTitle"></h2><span>相对 7.5 · 模型毫米</span></div>
+     <div class="triplet" id="dist"></div>
+     <p id="cutNote"></p>
+     <div class="lift-actions"><a id="cutLink" class="btn" target="_blank" rel="noopener">在模型上调整</a>
+      <button class="studio" id="showTrio" type="button" aria-haspopup="dialog">三档同看</button></div>
+    </div>
+   </aside>
+ </div>
+ <details class="box"><summary>蓬松度如何测量</summary>
+  <p>每款都使用同一女性底模。只量三维发束中心线，排除固定的发根和发圈以后的马尾，再按区域取第 99 百分位。发顶沿竖直方向取高度，两侧取到中线的单侧距离，后脑取往后的距离。数值为这三个位置的新旧差，单位为模型毫米。正值表示该方向的外层发束更远，负值表示更收。它们测的是模型外形，不代表真人发量或头发厚度。</p>
+  <p>在「发型轮廓」拖动「蓬松度」可以一起调整外围发束。「头顶蓬度」「两鬓蓬度」「后脑蓬度」可以单独调整各区。「吹整与层次」还可以改变卷度、碎发和末端方向。拖动滑块后可以撤销。</p>
+ </details>
+</section>
+<section id="catalog" hidden aria-labelledby="catalogTitle">
+ <div class="heading"><div><p class="eyebrow">同一套引导线 · 六个视角</p><h1 id="catalogTitle">发型图册</h1></div><div class="switches" id="family"></div></div>
+ <div class="book">
+   <div class="viewer">
+    <div id="solo" class="stage"></div><div id="allAngles" class="switches"></div>
+    <div id="groomRange" hidden><div class="switches" id="volumeLevels"></div><p id="volumeDelta"></p><button class="trio-link" type="button" id="showTrioBook" aria-haspopup="dialog">并排看三档 ↗</button></div>
+    <div class="line"><h2 id="name"></h2><a id="groomLink" target="_blank" class="btn" rel="noopener">试这款发型</a></div>
+    <p id="numbers"></p>
+   </div>
+   <div><div id="library" class="thumbs"></div><p class="small">选择任意一款可查看六个视角。9 款女士发型还可以在同一机位切换三档蓬松度。对照数字是发束外缘相对自然档的变化，单位为模型毫米。点「试这款发型」能把当前发型和档位一起带到编辑器。图册使用两个底模，工作室里发型可以互换。</p></div>
+ </div>
+ <details class="box" id="rangeRead">
+    <summary>九款发型的蓬松度对照</summary>
+    <div class="rangeintro">
+      <div><label for="dial">蓬松度</label><output id="dialValue" for="dial"></output></div>
+      <div id="dialPresets" class="switches"></div>
+    </div>
+    <input id="dial" type="range" min="-100" max="100" step="1" value="76">
+    <div class="dialAxis" aria-hidden="true"><span>−100</span><span>0</span><span>+100</span></div>
+    <div id="measureList" role="table" aria-label="相对自然档的外缘变化量，模型毫米"></div>
+    <p class="small">在同一女士头模上测量 201 档。数值表示相对自然档的变化，单位为模型毫米。正值向外，负值向内。单侧量到中线，不计发圈以后的马尾。点发型名看三档对照图。</p>
+ </details>
+ <details class="box" id="matrix">
+    <summary>换了头型，蓬松度还会跟着变吗</summary>
+    <p id="matrixText"></p>
+    <div class="tableWrap" id="matrixTable"></div>
+    <p id="matrixRisks"></p>
+ </details>
+ <details class="box"><summary>从头皮绑定到导出的共同步骤</summary>
+   <div class="flow" id="process"></div>
+   <div id="proof" class="triplet"></div>
+   <p id="limits"></p><p><a href="Forma-v7.6-发束测量.html" target="_blank" rel="noopener">打开发束测量</a>　<a href="Forma-v7.6-发束检查.blend">下载 Blender 引导线工程</a></p>
+ </details>
+</section>
+<section id="planes" hidden aria-labelledby="planeTitle">
+ <div class="heading">
+  <div><p class="eyebrow">同一张输入照片 · 两版模型</p><h1 id="planeTitle">正面宽度与侧面纵深</h1></div>
+  <div class="switches" id="samples"></div>
+ </div>
+ <div class="layout">
+  <div><div class="stage duoframe" id="faces"></div>
+  <div id="faceAngles" class="switches"></div></div>
+  <aside class="box notes"><h2 id="faceTitle"></h2><p id="faceInfo"></p><div id="faceFacts"></div>
+    <a class="btn" href="Forma-v7.6-单图.html" target="_blank" rel="noopener">用照片捏脸</a>
+  </aside>
+ </div>
+ <p class="small">三张示例都来自你提供的照片。两版复用同一份已保存的肤纹和配饰设置，只更新拟合参数、几何和绑定，便于比较。未取得这三人的对应扫描，不能据此判断绝对误差。</p>
+ <div class="box">
+   <div class="line"><h2>找出脸面转向侧面的地方</h2><div id="sectionView" class="switches"></div></div>
+   <p>绿色标点描述图像上可见的位置，红线是由三维曲面估计的转折，橙色是头皮外形的估计。选「转折线」后可拖红点。右侧截线从头顶朝下看，鼻尖朝图下方。</p>
+   <img id="turnShot" class="photo" alt="从照片拖动转折点，检查模型和横截面">
+ </div>
+</section>
+<section id="study" hidden aria-labelledby="studyTitle">
+ <div class="heading"><div><p class="eyebrow">照片预测与直接三维拟合</p><h1 id="studyTitle">单张照片能接近多少</h1></div>
+  <div id="cohorts" class="switches"></div>
+ </div>
+ <p id="sampleInfo" class="lead"></p>
+ <div class="box measured">
+  <div>
+   <div class="line"><h2 id="measureTitle">平均表面误差</h2><span id="unit"></span></div>
+   <div id="bars"></div>
+   <p id="evidence" class="small"></p>
+  </div>
+  <div class="result">
+   <div id="gap"></div>
+   <p id="estimate"></p>
+   <p id="reference" class="small"></p>
+  </div>
+ </div>
+ <div class="box" id="heatBlock">
+   <div class="line"><h2>误差落在哪里</h2><div class="switches" id="regions"></div></div>
+   <div class="maps" id="maps"></div>
+   <div class="barKey"><span>0</span><i></i><span id="heatMax"></span></div>
+   <p class="small">颜色表示同一模板位置在所有有效对象上的平均最近表面距离。可左右拖动查看侧部。位置来自通用模板，没有展示研究对象的人脸。眼裂、唇缝和样本未覆盖的区域留白。</p>
+ </div>
+ <div class="box">
+   <div id="arcView">
+     <div class="line"><h2>从正脸转向侧面时，曲线有多陡</h2><div id="arcAreas" class="switches"></div></div>
+     <div class="arcGrid">
+      <div>
+       <div class="small">↑ 向后退的深度，占参考脸宽的百分比</div>
+       <div id="arcChart"></div>
+       <div class="small axis">从脸中线向外的距离，占参考脸宽的百分比 →</div>
+      </div>
+      <div>
+       <div id="arcOpponents" class="switches"></div>
+       <p class="small">点选曲线或拖动滑杆，比较同一横向位置。</p>
+       <label for="arcRange" id="arcProbe"></label><input type="range" min="0" max="8" step="1" value="8" id="arcRange">
+       <div id="arcReads" aria-live="polite"></div>
+       <p id="arcBias"></p>
+      </div>
+     </div>
+     <p class="small">俯视同一侧的平均曲线，横纵轴等比例。各条线以内端为零，各人先取有效左右截线的平均，再按人平均。下表先取个人每条截线的绝对误差，再平均，能看出被正负抵消的误差。</p>
+   </div>
+   <div class="line"><h2>各区后收量的绝对误差</h2><span>占参考脸宽的百分比 · 越低越好</span></div>
+   <div id="sectionErrors" class="tableWrap"></div>
+   <p id="weakness"></p>
+ </div>
+ <div class="box">
+   <div class="line"><h2>逐人对照</h2><span id="reviewers"></span></div>
+   <div id="people" class="caseplot"></div><p id="onePerson" aria-live="polite"></p>
+   <p class="small">每一列是一个独立对象，按旧版误差从小到大排列。灰点是旧版，蓝点是默认单图拟合，橙点表示这一例的误差升高。选择任意一列查看读数。</p>
+ </div>
+ <div class="box" id="baselineCheck" hidden>
+   <div class="line"><h2>用自己的照片，比平均脸更接近吗</h2><span>补充对照 · 同一批人</span></div>
+   <div id="baselineTable" class="tableWrap"></div>
+   <p id="baselineText"></p>
+   <p class="small">对每人单独去掉本人的预测，再把其余人的预测网格逐点平均，作为同组平均脸。另一组对照把每个其他人的预测分别配准、测距后取平均。两组都与同一个三维参照比较。结果反映中央面部的形状差异，不能推算辨认身份的准确率。</p>
+ </div>
+ <div class="box" id="moreAngles">
+  <h2>补两张侧照会更准吗</h2><div id="cameraTable" class="tableWrap"></div><p id="cameraNote"></p>
+ </div>
+ <details class="box" id="method"><summary>数据范围、训练与验证方法</summary>
+  <div class="description">
+   <h3>从扫描到参数</h3><p>先把相形的模型贴合三维参照，得到 113 项形状参数和 99 个三维局部位移节点，其中 81 个节点参与反求。将同一个人的不同照片、光照和姿态对应到同一个形状。相同外形可能有多组参数，首要指标比较实际网格。关键点、局部明暗和梯度特征输入带正则化的回归器，分开处理对称与非对称信息。编辑器的「单图预测」保留自动预测的主要面部形状，「联合拟合」还会利用轮廓和标点局部校正。眼睑、表情和遮发推断另行求解。</p>
+   <h3>按人划分</h3>
+   <p>AST-Face 98 位中，60 位训练、14 位开发验证、24 位留出。选定配置后用 74 位重新拟合，加上 HSRD-100 的 10 位和 Multiface 的 10 位，共 94 位、2,031 张训练输入。其中 1,551 张无纹理渲染、410 张带纹理渲染、70 张实拍。旧版曾统计过这批扫描的总体成绩。留出指本轮训练和选参都没有使用这 24 位。BIWI 是独立外部检查，24 段录像按参与者去重到 20 位。传感器参照由多帧深度融合，单图预测没有读取它们。</p>
+   <h3>几何误差与边界</h3>
+   <p>每个结果分别做平移、旋转和统一尺度配准。对中央面部的 11,392 个独立面积采样点，求到参考三角面的单向最近距离。先对每个人求均值，再对人求均值。上下眼睑的开口、唇缝、耳朵、头顶和后脑没有计入。除正面测试外，两组压力测试都按人合并，同一个人的多张照片分别预测。95% 区间来自按人配对的 20,000 次自助重采样。统计脚本在开始算分之前修正了同名导入，保留原始与修订校验记录。</p>
+   <p>每个高度区域取 5 个横截面，左右各采 9 个位置。只比较所有方法都有效的同一条截线。表格给出内端到外端的深度差与参照的绝对偏差。它和控制面板里约 33° 的可拖转折位置分别衡量不同的量。传感器本身有噪声，直接拟合使用了参照，不能拿它当扫描精度。结果仅适用于这批数据和上述范围，不能用来预测手术结果。</p>
+   <p class="small">本版用于非商业研究与学习。原始资料见 <a href="https://github.com/zhaopu99/AST-face">AST-Face</a>、<a href="https://www.digitalrealitylab.com/blog/hsrd-100/">Digital Reality Lab · HSRD-100</a>、<a href="https://github.com/facebookresearch/multiface">Multiface v1</a> 和 <a href="https://huggingface.co/datasets/ETHZurich/biwi_kinect_head_pose">ETH · BIWI</a>。</p>
+  </div>
+ </details>
+</section>
+<section id="scalp" hidden aria-labelledby="scalpTitle">
+ <div class="heading"><div><p class="eyebrow">固定发型，改变头型</p><h1 id="scalpTitle">头发遮住了多少信息</h1></div></div>
+ <p class="lead">6 组未参与发型校准的头型，分别穿戴 19 个发型，同一机位，另有 6 张无发参照。程序从渲染图开始求形，没有读取生成图时用的参数。选定发型后可检查每种头型。</p>
+ <div class="box">
+  <div class="line"><h2>同一款头发下的六个头型</h2><div id="scalpSelect" class="switches"></div></div>
+  <div class="six" id="heads"></div><p class="small">模型真值 → <strong>单图估计</strong>　单位为模型毫米</p><div id="scalpStats" class="tableWrap"></div>
+  <div id="scalpSummary"></div>
+ </div>
+ <div class="box"><h2>所有发型合在一起</h2><div id="scalpAll" class="tableWrap"></div><p id="scalpLimits"></p><p class="small">头高取最高点纵坐标，头宽取上半头两倍最大半宽，后深从固定坐标面向后测量。仅测试同一底模的 6 组形状与已知库内的发型，不能外推到任意真实人物。</p></div>
+ <div class="box" id="rearStudy">
+   <h2>补拍什么角度有助于看清后脑</h2>
+   <p>另外取 5 个已知头型。下方是 7.5 引擎的不同视角渲染，用 7.6 的同一套程序重新求形。正侧照由程序预标，头发隐藏。点击其中一个头型和拍摄组合，检查程序实际看到了什么。</p>
+   <div class="line profilePick"><div id="rearTabs" class="switches"></div>
+   <select id="rearMethod" aria-label="查看补拍组合"></select></div>
+   <div id="rearPhotos"></div><p id="rearReading" class="small" aria-live="polite"></p>
+   <div class="tableWrap" id="rearTable"></div><div class="tableWrap" id="rearBySubject"></div>
+   <p id="rearComment"></p>
+   <p class="small">单位为模型毫米。各组只用列出的图求形，无人工选点。此处的旧版合成头型已经在以往开发中用过。机位、发型和头型种类有限，结果只用于排查相机与遮挡的影响。</p>
+ </div>
+</section>
+<footer>相形 · Forma 7.6　<span>本页可独立查看。打开编辑器时，请将同版 HTML 文件放在同一目录。</span></footer>
+</main>
+<dialog id="trio" aria-labelledby="trioTitle">
+ <div class="line">
+   <h2 id="trioTitle">三档同看</h2>
+   <select aria-label="女士发型" id="trioStyle"></select>
+   <button id="closeTrio" type="button" class="switchClose" aria-label="关闭三档对照">关闭</button>
+ </div>
+ <div id="trioAngles" class="switches"></div>
+ <div id="trioPhotos"></div>
+ <p class="small">同一头型与机位。数值为发束外缘相对自然档的变化，单位为模型毫米。点击任一张即可在工作室里调整。</p>
+</dialog>
+<script id="data" type="application/json"><!-- DATA --></script>
+<script>/* JS */</script>
+</body></html>

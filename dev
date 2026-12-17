@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -eo pipefail
+NODE="node"
+if [ -x ./runtime/node ]; then NODE="./runtime/node";fi
+"$NODE" build.mjs --test
+"$NODE" tests/portrait.mjs "$@"

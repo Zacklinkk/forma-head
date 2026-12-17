@@ -1,0 +1,75 @@
+.strandMode #audioDock{visibility:hidden;pointer-events:none}
+#strandOverlay{position:absolute;pointer-events:none;inset:0;width:100%;height:100%}
+#strandTray{left:50%;bottom:var(--gutter);width:min(564px,calc(100% - 34px));transform:translateX(-50%);z-index:3;font-variant-numeric:tabular-nums;background:#fffffff2;container-type:inline-size}
+#strandTray .strandMain{padding:9px 11px;display:flex;align-items:center;gap:4px;min-height:60px}
+#strandTray button{color:#454e61;padding:0 10px;border-radius:10px;gap:6px;height:38px;font-size:.88rem;flex-shrink:0}
+#strandTray button:hover{background:var(--pale)}
+#strandTray #strandRead{padding:0 4px;flex:1 1 auto;display:flex;text-align:left;justify-content:flex-start;gap:11px;line-height:1.38;color:var(--ink);height:41px;overflow:hidden;min-width:0}
+#strandRead b{display:block;letter-spacing:.01em;font-size:15px}
+#strandRead span{margin-left:auto;color:#6f788e;display:flex}
+#strandRead[aria-expanded=true] span{transform:rotate(180deg)}
+#strandRead div{overflow:hidden}
+#strandRead small,#strandRead b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#strandTray small,#strandData small{font-size:12px;color:#5e687e;font-weight:400;line-height:1.55}
+#strandRead i{background:#e8edff;color:var(--accent);border-radius:10px;width:35px;height:35px;display:grid;place-content:center;flex-shrink:0}
+.strandBar{width:1px;height:28px;background:#dde3ed;flex-shrink:0;margin:0 7px}
+#strandTray #strandTurn{color:#fff;background:var(--accent);padding:0 14px}
+#strandTray #strandTurn:hover{background:#223adc}
+#strandTray #strandCompare[aria-pressed=true]{background:var(--ac);color:var(--accent)}
+#strandTray #strandClear,#strandData #strandFold{width:29px;height:32px;padding:0;color:var(--muted)}
+#strandTray.measuring #strandView span{display:none}
+#strandData{bottom:calc(100% + 9px);width:min(386px,100%);left:0;background:#fffffff9;font-size:13px;line-height:1.55;padding:12px 17px 14px;box-shadow:0 6px 24px #232d4321;max-height:min(360px,57dvh);overflow:auto;overscroll-behavior:contain}
+#strandData .strandHeader,.strandVector,.strandExtra,.strandLock,.strandGuide>div{display:flex;align-items:center;gap:8px}
+#strandData .strandHeader,.strandVector,.strandExtra{justify-content:space-between}
+.strandHeader{font-size:15px}
+.strandGuide p{margin:9px 0;color:#4b556a}
+.strandGuide>div{color:#4f596d;margin:6px 0}
+.strandGuide i{background:#00828b;width:9px;height:9px;border-radius:6px}
+.strandGuide i:nth-child(2){background:#f18413;margin-left:17px}
+.strandGuide i:nth-child(3){background:#344ee7;margin-left:17px}
+.strandLock{padding-top:11px;margin-top:11px;border-top:1px solid var(--stroke);cursor:pointer;color:#4e586e}
+.strandLock input{margin:0;accent-color:var(--accent);width:15px;height:15px}
+.strandMetrics{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 12px;border-radius:10px;background:var(--pale);color:var(--muted);margin:7px auto 12px;gap:4px;font-size:12px}
+.strandMetrics strong{display:block;font-size:21px;color:var(--ink);font-weight:600}
+.strandVector span{font-size:12px}
+#strandStats>small{display:block;margin:7px 0 9px}
+#strandData #strandSave{height:33px;padding:0 10px;font-size:12px;background:var(--ac);color:var(--accent)}
+#deltaText{color:#45506a;font-size:12px}
+@container(max-width:518px){
+ #strandTray .strandMain{gap:1px;padding:5px 8px;min-height:49px}
+ #strandTray .strandMain button{padding:0 8px;height:33px}
+ #strandTray #strandTurn{padding:0 10px}
+ #strandTray #strandRead{height:38px;gap:7px}
+ #strandRead b{font-size:13px}#strandRead i{height:31px;width:31px}
+ #strandTray .strandMain small{font-size:11px}
+ #strandTray #strandView span,#strandTray #strandCompare span{display:none}
+ #strandTray .strandBar{margin:0 4px}
+ #strandData{padding:7px 11px 10px}
+}
+@container(max-width:386px){
+ #strandTray .strandMain button{padding:0 6px}
+ #strandTray.measuring #strandRead i,#strandTray.measuring #strandTurn span{display:none}
+ #strandTray #strandTurn{padding:0 9px}
+}
+@container(max-width:316px){
+ #strandTray .strandMain i,#strandTray .strandBar,#strandTray #strandTurn span,#strandTray #strandRead span{display:none}
+ #strandTray .strandMain button{padding:0 5px}
+ #strandTray #strandView{display:none}
+ .strandVector,.strandExtra{flex-wrap:wrap;gap:4px}
+}
+@media (max-width:740px) and (orientation:portrait), (max-width:640px){
+ #strandTray{bottom:8px;width:calc(100% - 18px)}
+ #strandData{max-height:calc(49dvh - 90px)}
+ .strandMode #toast,.strandMode #pinLabel{bottom:70px}
+}
+@media(max-height:520px) and (orientation:landscape){#strandData{max-height:calc(100dvh - 126px)}}
+.strand-switch{margin-top:12px}
+#strandPlot{display:block;width:100%;height:116px;margin-top:10px}
+#panel>#strandData{position:static;overflow:visible;max-height:none;width:100%;border:1px solid #dfe4ef;border-radius:13px;padding:8px 12px 13px;margin:12px 0 0;box-shadow:none;background:#fbfcff;backdrop-filter:none;font-variant-numeric:tabular-nums}
+#panel #strandData .strandVector,#panel #strandData .strandExtra{flex-wrap:wrap;gap:3px 7px}
+#strandData #strandFold{border-radius:7px}
+#strandData #strandFold:hover{background:#eef1f8}
+#strandData #strandSave{border-radius:8px}
+#panel #strandData .strandMetrics{margin-top:4px}
+#strandData .strandVector b:after{content:"  / mm";font-weight:400;color:var(--muted);font-size:11px}
+@container(max-width:355px){#strandTray.measuring #strandView{display:none}}

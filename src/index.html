@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f6f9"><title>相形 · Forma 7.6 ｜ 三维面部实验室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./ui.css"></head>
+<body>
+<div class="studio">
+ <header>
+   <div class="brand" aria-label="相形 Forma">
+   <svg viewBox="0 0 40 42" width="36" height="39" role="img" aria-label="相形标志">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+    <path d="M23 3C14 0 3 7 3 18s8 20 18 20c8 0 14-7 15-17C37 9 31 5 23 3Z"/>
+    <path d="M24 3C12 3 7 12 8 21s7 17 14 17c7 0 12-7 11-17C32 10 30 5 24 3Z"/>
+    <path d="M25 4c-9 0-13 9-11 19 1 9 5 14 10 14s7-6 6-15c-2-10-2-16-5-18Z"/>
+    <path d="M26 6c-5 2-7 7-6 14s4 12 7 13"/>
+    </g></svg>
+   <b>Forma</b><span>相形</span></div>
+   <nav id="tabs" aria-label="工作区"></nav>
+   <div class="history" id="history"></div>
+ </header>
+ <main class="viewport" id="view">
+  <div id="glwrap"><canvas id="model" tabindex="0" aria-label="三维头部。拖动旋转，滚轮缩放，按住 Shift 拖动平移，双击回正。"></canvas></div>
+  <canvas id="traces" hidden></canvas>
+  <canvas id="probeMark" hidden></canvas>
+  <div class="glass" id="sectionBox" hidden>
+    <div class="draftHeader"><b id="studyName">测量</b><div class="line"></div></div>
+    <canvas id="draft" aria-label="根据当前姿态计算的几何截面"></canvas>
+    <div class="draftKey"><span>皮肤</span><span>肌肉</span><span>骨骼</span><span>软骨</span><span>软垫</span></div>
+  </div>
+  <button type="button" id="toggleStudy" class="glass" data-act="toggleStudy" hidden>看三维</button>
+  <div id="hud"></div>
+  <div id="markers"></div>
+  <div id="modebar" class="glass" aria-label="组织层"></div>
+  <div id="tools" class="glass" aria-label="操作工具"></div>
+  <div id="poses" class="glass"></div>
+  <div id="camera" class="glass"></div>
+  <div id="lowerTools"></div>
+  <div id="pinLabel"></div>
+  <div id="slice" hidden><div></div><button aria-label="调整剖面分界" title="拖动改变剖切位置"></button></div>
+  <div id="scaleLegend" hidden><span>0</span><i></i><span>7+ mm</span></div>
+  <div id="audioDock" class="glass"></div>
+  <div id="loading"><div class="spinner"></div><b>正在装配三维头部</b></div>
+  <div id="toast" role="status"></div>
+ </main>
+ <aside><div id="panelHead"></div><div id="panel"></div><div id="panelFoot"></div></aside>
+</div>
+<div id="popup" class="popover" hidden></div><dialog id="dialog"></dialog>
+<input id="choose" type="file" accept=".json,application/json" hidden>
+<script src="./app.js"></script>
+</body></html>

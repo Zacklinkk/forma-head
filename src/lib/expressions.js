@@ -1,0 +1,2 @@
+export const facialPresets=[
+ ['自然','face-neutral',{}],['微笑','face-slightly-smiling',{smile:.60,cheekRaise:.41,squint:.13,raise:.037,wide:.09,press:.045,flare:.065}],['惊讶','circle-dot',{raise:.44,innerRaise:.23,eyeOpen:.69,jaw:.285,part:.34,round:.29,lipRaise:.46,flare:.07}],['专注','scan-eye',{knit:.56,squint:.32,nod:4}],['抿嘴','lips',{press:.84,round:.1,smile:-.16}],['开怀','face-grinning',{smile:.95,jaw:.32,part:.56,wide:.41,lipRaise:.78,cheekRaise:.69,squint:.31,raise:.055,flare:.16,sneer:.135}]]

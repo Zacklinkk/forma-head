@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脸侧转折实验 · 相形 Forma</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#193236;background:#ecf0ef;--teal:#087873;--line:#d9e1e0;--sub:#576b6e}
+body{margin:0;padding:clamp(10px,3vw,46px)}
+main,header,footer{max-width:1130px;margin:auto}
+header,footer,nav,.row,.key{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:18px}
+.brand{font-size:20px;letter-spacing:-.5px;font-weight:700;display:flex;align-items:center;gap:10px}
+.brand svg{width:32px;height:32px;color:var(--teal)}
+.brand small{font-size:15px;font-weight:500;border-left:1px solid #b7c6c7;padding-left:13px;margin-left:4px;letter-spacing:1px}
+button{font:inherit;color:inherit;border:1px solid var(--line);padding:7px 15px;border-radius:8px;cursor:pointer;background:white}
+button:hover{background:#f2f9f7}
+button[aria-pressed=true]{background:#163c3c;color:white;border-color:#163c3c}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);overflow:hidden;border-radius:17px;background:#fff;border:1px solid var(--line);box-shadow:0 7px 35px #28403a08}
+section{min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 47% 40%,#fff 0%,#e2eae9 72%,#d8e3e1 100%)}
+section h1{position:absolute;top:23px;left:25px;margin:0;font-size:15px;font-weight:600}
+#degrees{color:var(--teal);font:600 15px ui-monospace,monospace;margin-left:6px}
+#view{width:100%;height:100%;min-height:500px;position:absolute;inset:0;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#hint{position:absolute;bottom:81px;left:0;right:0;text-align:center;font-size:13px;color:var(--sub);pointer-events:none}
+nav{position:absolute;bottom:23px;left:0;right:0;justify-content:center;gap:5px}
+nav button{border-color:transparent;font-size:14px}
+aside{padding:27px 30px}
+h2{font-size:20px;font-weight:650;letter-spacing:.4px;margin:0 0 5px}
+p{font-size:14px;color:var(--sub);margin:0 0 16px;line-height:1.75}
+#plot{background:#f5f8f7;display:block;width:100%;height:150px;border-radius:10px;border:1px solid #e3eae9}
+.key{font-size:13px;color:var(--sub);justify-content:flex-start;gap:18px;margin:8px 0 18px}
+.key b{font-size:13px;color:var(--teal);margin-left:auto}
+.key span:before{content:"";display:inline-block;width:19px;vertical-align:middle;border-top:2px solid #788887;margin-right:6px}
+.key span+span:before{border-top:3px solid var(--teal)}
+#settings{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:2px}
+.row{padding:6px 0;position:relative}
+.row:has(input:focus-visible){outline:2px solid var(--teal)}
+label span{font-size:14px;min-width:6em}
+.row.current span{color:var(--teal);font-weight:700}
+input{min-width:70px;width:100%;margin:0;accent-color:var(--teal);height:22px;cursor:pointer}
+output{min-width:4.3em;background:#f3f6f5;text-align:right;font:500 13px/1.55 ui-monospace,monospace;border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums}
+#actions{margin-top:20px;display:flex;gap:10px}
+#actions button{flex:1;font-size:14px}
+#save{background:var(--teal);color:white;border-color:var(--teal)}
+#save:disabled{opacity:.55;cursor:not-allowed}#save:hover{background:#055753}
+footer{font-size:13px;margin-top:16px;color:var(--sub);flex-wrap:wrap}
+a{color:inherit}
+#err{position:absolute;top:40%;left:10%;max-width:80%;background:#fff;padding:20px;border-radius:12px}
+@media(max-width:760px){
+  body{padding:11px}header{margin:5px 0 13px}.brand{font-size:17px}.brand svg{width:26px;height:26px}.brand small{font-size:13px;padding-left:10px}
+  main{display:block}section{height:clamp(330px,53svh,460px)}section h1{left:14px;top:12px;font-size:13px}
+  #view{min-height:0}nav{bottom:12px}nav button,button{padding:6px 11px;font-size:13px}
+  #hint{display:none}aside{padding:17px}h2{font-size:18px}p{margin-bottom:10px}#plot{height:122px}
+  .key{margin:6px 0 10px}.row{padding:5px 0}#settings{padding-top:7px}footer{gap:4px}
+}
+</style>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round">
+      <path d="M4 30V14Q4 4 16 4H31M10 30V16Q10 10 18 10H29M16 30V21Q16 16 21 16H27M23 29Q25 26 31 26"/>
+    </svg>
+    相形 Forma <small>脸侧转折实验</small>
+  </div>
+  <button id="reset">还原</button>
+</header>
+<main>
+  <section>
+    <canvas id="view" aria-label="可拖动的三维头模"></canvas>
+    <h1>三维预览 <span id="degrees"></span></h1>
+    <div id="hint">拖动头模旋转 · 绿线为当前截面</div>
+    <nav aria-label="预设视角">
+      <button data-pose="0">正面</button><button data-pose="45">45°</button>
+      <button data-pose="90">侧面</button><button id="wire" aria-pressed="false">线框</button>
+    </nav>
+    <div id="err" role="alert" hidden></div>
+  </section>
+  <aside>
+    <h2>脸宽相近，转折可以不同</h2>
+    <p>拖动下方滑杆。观察同一高度的横截面，看轮廓在哪里开始向耳朵方向后退。</p>
+    <canvas id="plot" aria-label="初始和调整后横截面的对比，鼻尖朝上"></canvas>
+    <div class="key"><span>初始</span><span>调整后</span><b id="section"></b></div>
+    <div id="settings"></div>
+    <div id="actions"><button id="compare" aria-pressed="false">查看初始</button><button id="save">导出 OBJ</button></div>
+  </aside>
+</main>
+<footer>
+ <span>几何示例 · 不读取照片 · 参数为相对量</span>
+ <span>Forma 7.6 / <a href="https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj">MakeHuman hm08</a> · CC0</span>
+</footer>
+<script type="module">
+/* MESH */
+/* KERNEL */
+/* VIEW */
+</script>
+</html>

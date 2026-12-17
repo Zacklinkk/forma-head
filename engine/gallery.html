@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相形 · 毛流与多视角</title><style>__CSS__</style></head><body>
+<header><a id="logo" href="#hair"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="rotate(-28 20 20)"><ellipse cx="20" cy="20" rx="15" ry="18"/><ellipse cx="18" cy="20" rx="12" ry="18"/><ellipse cx="16" cy="20" rx="8" ry="17"/><ellipse cx="14" cy="20" rx="4" ry="15"/></g></svg><b>Forma</b><span>相形</span></a>
+<nav><button data-mode="hair">毛流对照</button><button data-mode="turn">头部转台</button><button data-mode="ref">推测视图</button></nav>
+<span id="version">离线图册 &nbsp; / &nbsp; 7.3</span></header>
+<main><aside><div class="category"><h2 id="catalog"></h2><span id="index"></span></div><div id="cards"></div><p id="sideNote"></p></aside>
+<section>
+<div class="above"><div><div class="measure-title"><h1 id="title"></h1><button id="lengths" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round"><rect x="1.5" y="5" width="17" height="10" rx="2"/><path d="M5 5v4m3-4v2m4-2v4m3-4v2"/></svg> 分区发长</button></div><p id="sub"></p></div>
+<div class="switch" id="layout"><button data-layout="pair">并排</button><button data-layout="hair">发丝</button><button data-layout="flow">引导线</button><button data-layout="compare">比发型</button></div>
+</div>
+<div id="pairs" hidden>
+<select id="basePick" aria-label="左侧发型"></select>
+<div class="switch"><button data-kind="hair">发丝</button><button data-kind="flow">毛流</button></div>
+<select id="otherPick" aria-label="右侧发型"></select>
+</div>
+<div id="screen" tabindex="0" role="group" aria-label="左右拖动或按方向键切换视角">
+<figure><img id="main" draggable="false" alt="模型渲染"><figcaption id="left"></figcaption><a id="save" class="save" title="保存当前图像" aria-label="保存当前图像" download="Forma.webp">↓</a></figure>
+<figure><img id="other" draggable="false" alt="发束中心线"><figcaption id="right"></figcaption><a id="save2" class="save" title="保存对照图像" aria-label="保存对照图像" download="Forma.webp">↓</a></figure>
+</div>
+<div id="navline"><button class="arrow" id="prev" aria-label="上一视角">‹</button><div id="dirs"></div><button class="arrow" id="next" aria-label="下一视角">›</button></div>
+<div class="details"><p id="read"></p><span id="legend"><i></i> 发根 <em></em> 发梢 <i></i></span></div>
+<div class="foot"><span>按 ← → 键或左右拖动切换视图</span><span id="origin"></span></div>
+</section></main>
+<dialog id="measures" aria-labelledby="measure-label">
+<div class="measure-caption"><div><h2 id="measure-label">分区发长</h2><p id="m-names"></p></div><button id="close-report" aria-label="关闭发长读数" autofocus>×</button></div>
+<div id="chart"></div>
+<div class="m-guide"><i></i>第 10 到第 90 百分位 <b></b>中位数<span>单位为毫米</span></div>
+<p class="m-copy">按发根位置分成四个观察区，沿静止的三维发束量到发梢。统计包含短碎发，马尾也计入发圈以上的长度。数值只描述这里的预设。</p>
+</dialog><script>const BOOK=__BOOK__</script><script>__JS__</script></body></html>

@@ -1,0 +1,10 @@
+# CPython 3.11. For guide generation, distance tests and offline geometry work.
+numpy==2.2.6
+scipy==1.17.1
+Pillow==13.0.0
+libigl==2.6.3
+numba==0.68.1
+trimesh==5.2.5
+rtree==1.4.1
+opencv-python-headless==5.1.0.95
+mediapipe==1.4.0

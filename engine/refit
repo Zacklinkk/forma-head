@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for op in portrait native; do engine/run "engine/$op.py";done
+( engine/run engine/skin.py; engine/run engine/scalp.py ) &
+bg=$!
+engine/run engine/atlas.py
+engine/run engine/strata.py
+engine/run engine/check_atlas.py
+wait "$bg"
+engine/run engine/pack.py
+echo "Geometry updated. Re-solving volumetric fields"
+engine/run engine/elastic.py
+engine/run -c 'import pack;pack.fields()'
+echo "Volume complete"

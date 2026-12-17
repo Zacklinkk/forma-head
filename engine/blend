@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+NODE=node
+if [ -x ./runtime/node ]; then NODE=./runtime/node;fi
+B=${BLENDER:-./blender}
+if [ ! -x "$B" ];then B=blender;fi
+mkdir -p build/blender qa deliver
+if [[ "${1:-}" != "--reuse" ]];then "$NODE" --max-old-space-size=4096 engine/to_blender.mjs;fi
+nice -n 10 "$B" -b -t 6 --factory-startup --python-exit-code 1 -P engine/create_blend.py
+nice -n 10 "$B" -b deliver/Forma.blend -t 6 --python-exit-code 1 -P engine/proof.py
+
