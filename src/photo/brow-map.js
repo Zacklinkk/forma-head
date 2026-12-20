@@ -66,7 +66,7 @@ export function browFit(stage,result,input,old,options){
    }
   }
   proposal.browDensity=clip(.27*sideValue(old,'browDensity',side)+T*(b.density-.434)*1.52)
-  proposal.browThick=clip(.75*sideValue(old,'browThick',side)+.20*T*clip((b.center-14.)/8.))
+  proposal.browThick=clip(.59*sideValue(old,'browThick',side)+.20*T*clip((b.center-14.)/8.))
   values.push(proposal)
  }
  for(let key of Object.keys(values[0])){
@@ -82,4 +82,3 @@ export function browFit(stage,result,input,old,options){
   }
  }
 }
-

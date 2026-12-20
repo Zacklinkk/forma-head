@@ -6,6 +6,7 @@ export class ManualActions{
  constructor(){this.jobs=new Map()}
  get active(){return this.jobs.size>0}
  play(key,at){
+  if(key==='pulse'&&this.jobs.has(key))return
   this.jobs.set(key,{last:at,cursor:0,duration:spans[key]})
  }
  cancel(key,pose){

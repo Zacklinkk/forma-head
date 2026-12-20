@@ -62,7 +62,7 @@ export async function focus(input,b){
    const d=await detect(image,true)
    const [cx,cy]=d.points[1]
    if(Math.abs(cx/image.width-.5)>.3||Math.abs(cy/image.height-.58)>.33)throw Error('未能对准所选面部，请重新选框。')
-   return {...d,image,roi:box}
+   return {...d,image,roi:box,iw:input.width,ih:input.height}
  }catch(e){image.width=0;throw e}
 }
 
@@ -82,7 +82,7 @@ export async function portrait(input,select=null,force=false){
  try{obs=await detect(input)}catch(e){reason=e}
  const w=input.width,h=input.height
  const large=obs&&Math.hypot(...obs.points[468].slice(0,2).map((x,i)=>x-obs.points[473][i]))>Math.min(w,h)*.197
- if(!force&&large)return {...obs,image:input,candidates:1}
+ if(!force&&large)return {...obs,image:input,iw:w,ih:h,candidates:1}
  const boxes=rankedFaces(input,await findFaces(input).catch(()=>[]))
  const choose=force||boxes.length>1||(!boxes.length&&!obs)||(!obs&&reason?.message.includes('多张'))
  if(select&&choose){
@@ -91,12 +91,12 @@ export async function portrait(input,select=null,force=false){
    const result=await focus(input,choice)
    return {...result,candidates:boxes.length,picked:true}
  }
- if(!force&&obs&&!boxes.length)return {...obs,image:input,candidates:1}
- if(!force&&obs&&boxes.length===1&&boxes[0].w>.32*Math.min(w,h))return {...obs,image:input,candidates:1}
+ if(!force&&obs&&!boxes.length)return {...obs,image:input,iw:w,ih:h,candidates:1}
+ if(!force&&obs&&boxes.length===1&&boxes[0].w>.32*Math.min(w,h))return {...obs,image:input,iw:w,ih:h,candidates:1}
  for(const b of boxes.slice(0,4)){
    try{return {...await focus(input,b),candidates:boxes.length}}
    catch{ /* an unconfirmed face is not a valid landmark observation */ }
  }
- if(obs)return {...obs,image:input,candidates:boxes.length}
+ if(obs)return {...obs,image:input,iw:w,ih:h,candidates:boxes.length}
  throw reason||Error('未找到足够的面部标点，请手动框选。')
 }

@@ -3,7 +3,7 @@
 import {clamp,smooth}from '../rig.js'
 import {safeShape}from '../limits.js'
 import {Motion}from '../motion.js'
-import {fit}from './solver.js'
+import {fit,solveSPD}from './solver.js'
 import {lens}from './head-surface.js'
 import {traces}from './model.js'
 import {at}from './head-scan.js'
@@ -170,16 +170,49 @@ function project(model,view,cam,skin,main,assisted){
     for(let k=0;k<3;k++)palette[k].push(pixels[t+k])
    }
  }
- const target=main.appearance.skin,neutral=palette.map((a,i)=>median(a)??target[i])
+ // Fit per-view 4-band normal shading ratio invShade[v] so side-lit shadows don't create UV seams across views
+ const shSamples=[]
+ for(let i=0;i<R.length;i+=15){
+   if(Q[i+2]<.08||abs(R[i])>56||R[i+1]<-95||R[i+1]>55)continue
+   const nx=N[i]*r[0]+N[i+1]*r[1]+N[i+2]*r[2]
+   const ny=-(N[i]*r[3]+N[i+1]*r[4]+N[i+2]*r[5])
+   const nz=N[i]*r[6]+N[i+1]*r[7]+N[i+2]*r[8]
+   if(nz<.32)continue
+   const idx=4*(floor(Q[i+1])*w+floor(Q[i]))
+   const lum=luma(pixels,idx)
+   if(lum>26&&lum<242)shSamples.push([nx,ny,nz-.82,lum])
+ }
+ const invShade=new Float32Array(R.length/3).fill(1)
+ if(shSamples.length>=36){
+   const A=new Float64Array(16),rhs=new Float64Array(4)
+   const medL=median(shSamples.map(s=>s[3]))||150
+   for(const [nx,ny,dz,lum]of shSamples){
+     const b=[1,nx,ny,dz]
+     for(let a=0;a<4;a++){rhs[a]+=b[a]*lum;for(let c=0;c<=a;c++)A[4*a+c]+=b[a]*b[c]}
+   }
+   const reg=[1e-3,18,18,24]
+   for(let a=0;a<4;a++){A[4*a+a]+=shSamples.length*reg[a];if(a===0)rhs[0]+=shSamples.length*reg[0]*medL;for(let c=0;c<a;c++)A[4*c+a]=A[4*a+c]}
+   const h=solveSPD(A,rhs,4)
+   const refL=max(35,h[0]+.14*h[2]+.17*h[3])
+   for(let v=0,i=0;i<R.length;i+=3,v++){
+     if(Q[i+2]<.002)continue
+     const nx=N[i]*r[0]+N[i+1]*r[1]+N[i+2]*r[2]
+     const ny=-(N[i]*r[3]+N[i+1]*r[4]+N[i+2]*r[5])
+     const nz=N[i]*r[6]+N[i+1]*r[7]+N[i+2]*r[8]
+     const pred=clamp((h[0]+h[1]*nx+h[2]*ny+h[3]*(max(.2,nz)-.82))/refL,.62,1.38)
+     invShade[v]=1/(.35+.65*pred)
+   }
+ }
+ const target=main.look?.intrinsicSkin||main.appearance.skin,neutral=palette.map((a,i)=>median(a)??target[i])
  const colour=target.map((x,i)=>clamp((min(x,226-24*i)+22)/(neutral[i]+22),.68,1.25))
- return {Q,w,h,pixels,colour,plain,im,source}
+ return {Q,w,h,pixels,colour,invShade,plain,im,source}
 }
 // Rasterise each physical sheet in material coordinates, not screen space.
 // A texel keeps the most reliable views, attenuating exposure differences.
 // Areas with no observations retain the existing procedural material.
 function accumulate(pixels,skin,image,n){
  const {UV,V}=skin.data,F=skin.tris
- const {Q,w,h,pixels:rgb,colour,im}=image
+ const {Q,w,h,pixels:rgb,colour,invShade,im}=image
  const unit=n/65535,d=w*4,mask=im.parts
  for(let j=0;j<F.length;j+=3){
   const a=F[j],b=F[j+1],c=F[j+2]
@@ -207,7 +240,8 @@ function accumulate(pixels,skin,image,n){
     for(let e=0;e<3;e++){
        const i0=index+e
        const a0=(rgb[i0]*(1-f)+rgb[i0+4]*f)*(1-g)+(rgb[i0+d]*(1-f)+rgb[i0+d+4]*f)*g
-       pixels[out+e]+=gain*clamp((a0+22)*colour[e]-22,2,252)
+       const sh=invShade?(invShade[i/3]*I+invShade[u/3]*J+invShade[v/3]*K):1
+       pixels[out+e]+=gain*clamp((a0*sh+22)*colour[e]-22,2,252)
     }
     pixels[out+3]+=gain
   }

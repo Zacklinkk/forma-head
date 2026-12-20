@@ -103,10 +103,12 @@ function readBrow(photo,j){
  }
  return {side,trust,nodes:result,density,center}
 }
-export function readAppearance(photo){
+
+export function readAppearance(photo,opts={}){
+ const {isFemale=null}=opts
  const {map,local,color,pixel}=photo
- let hair=[],top=[],bottom=[],face=[],coverage=0,head=0,accessory=0,frames=0,low=0
- const sizes=[[],[],[]],base=[[],[],[]],shade=[[],[],[]]
+ let hair=[],top=[],bottom=[],coverage=0,head=0,accessory=0,frames=0,low=0
+ const base=[[],[],[]],shade=[[],[],[]]
  if(map){
    const sx=photo.w/map.w,sy=photo.h/map.h
    for(let j=0;j<map.classes.length;j++){
@@ -122,9 +124,14 @@ export function readAppearance(photo){
       if(v> -54&&v<82)hair.push(x)
       if(v>26&&v<80&&x<48)bottom.push(v)
       if(v>58&&v<114&&x<57)coverage++
-      if(j%5===0){
-       const col=color(xx,yy)
-       for(let d=0;d<3;d++)shade[d].push(col[d])
+      if(j%3===0){
+       const mx=j%map.w,my=(j/map.w)|0
+       const inner=mx>0&&mx<map.w-1&&my>0&&my<map.h-1&&
+         map.classes[j-1]===1&&map.classes[j+1]===1&&map.classes[j-map.w]===1&&map.classes[j+map.w]===1
+       if(inner){
+        const col=color(xx,yy)
+        for(let d=0;d<3;d++)shade[d].push(col[d])
+       }
       }
     }
    }
@@ -137,26 +144,44 @@ export function readAppearance(photo){
     const c=color(u,v)
     for(let j=0;j<3;j++)base[j].push(c[j])
  }
- const skin=base.map(v=>median(v,.59)),pigment=shade.map(v=>median(v,.52))
+ const skin=base.map(v=>median(v,.59))
+ const pigment=shade[0].length>=16?shade.map(v=>median(v,.26)):[32,25,22]
+ const hairLuma=shade[0].map((r,idx)=>.265*r+.643*shade[1][idx]+.092*shade[2][idx])
+ const medHairL=max(14,median(hairLuma,.45)),hiHairL=median(hairLuma,.92)
+ const hairShine=hairLuma.length>=24?+clamp(.58+(hiHairL-medHairL)/max(42,medHairL*.85+28)*.72,.52,1.45).toFixed(2):null
+ const skinL=.265*skin[0]+.643*skin[1]+.092*skin[2]
+ const expCorr=skinL>40?clamp(158/max(105,min(225,skinL)),.80,1.04):1
+ const hairTint=shade[0].length>=16?pigment.map(c=>+clamp((c*expCorr)/255,.045,.78).toFixed(3)):null
  const high=median(top,.992),end=median(top,.009),width=median(hair,.987),bang=median(bottom,.106)
  const length=low/max(150,hair.length)
  const visibility=coverage/max(1,head),specs=accessory/max(1,frames)
  const bounds=[local([0,0]),local([photo.w,0]),local([0,photo.h]),local([photo.w,photo.h])]
- const cropped=Math.min(bounds[0][1],bounds[1][1])<127
+ // Crown is only truly clipped by image border when the frame top sits within 5.5mm of actual detected hair top!
+ const topBound=Math.min(bounds[0][1],bounds[1][1])
+ const cropped=topBound<(Number.isFinite(high)?Math.min(127,high+5.5):118)
  const croppedLow=Math.max(bounds[2][1],bounds[3][1])> -137
+ const metrics={high,end,width,bang,length,visibility,specs,cropped,croppedLow}
+
  let haircut=-1
  if(map&&top.length>250&&visibility>.14){
-   if(length>.11&&end< -143)haircut=8
-   else if(!cropped&&high>138&&end< -28&&width<113)haircut=9
-   else if(!cropped&&end< -58&&width>78)haircut=7
-   else if(!cropped&&high<122&&width<80)haircut=6
-   else if(!cropped&&(width<81&&high<130))haircut=1
-   else if(!cropped&&high>128&&width<106)haircut=bang>0&&bang<48?2:4
-   else if(!cropped&&!croppedLow)haircut=0
+   if(length>.11&&end< -143)haircut=isFemale&&bang>0&&bang<50?18:8
+   else if(isFemale){
+     if(!cropped&&high>134&&end< -28&&width<113)haircut=bang>0&&bang<54?17:9
+     else if(end< -62&&width>78)haircut=7
+     else haircut=bang>0&&bang<54?17:11
+   }else{
+     if(!cropped&&high>138&&end< -28&&width<113)haircut=9
+     else if(!cropped&&end< -58&&width>78)haircut=7
+     else if(!cropped&&high<122&&width<80)haircut=6
+     else if(!cropped&&(width<81&&high<130))haircut=1
+     else if(!cropped&&high>128&&width<106)haircut=bang>0&&bang<48?2:4
+     else if(!cropped&&!croppedLow)haircut=0
+   }
  }
- const ranked=map&&top.length>250&&visibility>.14?matchHair(photo):[]
+ const ranked=map&&top.length>250&&visibility>.14?matchHair(photo,{isFemale,metrics}):[]
  const fit=ranked[0]
- if(fit&&fit.score>.69&&(!cropped||length>.11))haircut=fit.id
+ if(fit&&fit.score>(cropped?.63:.59)&&(!cropped||length>.11||isFemale!==null))haircut=fit.id
+
  const rel=isFinite(high)&&high>90&&width>60
  const hairAdjust={}
  if(rel&&haircut>=0){
@@ -166,6 +191,15 @@ export function readAppearance(photo){
    const sideGoal=ext?.width??width
    if(!cropped)hairAdjust.crownVolume=bound((preset.crownVolume||0)+(high-topGoal)/27,-.63,.67)
    hairAdjust.sideVolume=bound((preset.sideVolume||0)+(width-sideGoal)/24.,-.75,.73)
+   if([9,11,17].includes(haircut)){
+     const sleek=smooth(129,113,high)*smooth(95,77,width)
+     if(sleek>.05){
+       hairAdjust.blowout=bound((preset.blowout||.8)*(1-.74*sleek),.10,.9)
+       hairAdjust.rootAir=bound((preset.rootAir||.35)*(1-.70*sleek),.04,.6)
+       hairAdjust.disorder=bound((preset.disorder||.3)*(1-.48*sleek),.06,.6)
+       if(!(bang>0&&bang<43))hairAdjust.faceVeil=bound((preset.faceVeil||.7)*(1-.82*sleek),.05,.85)
+     }
+   }
    if(!cropped&&fit?.id===haircut)Object.assign(hairAdjust,hairlineEstimate(photo,haircut))
    if([1,6].includes(haircut)&&!cropped)hairAdjust.topCrop=bound((high-topGoal)/16.,-.49,.52)
    const kind=preset.cutStyle||0
@@ -177,13 +211,14 @@ export function readAppearance(photo){
  }
  const scalp=scalpReading(photo)
  const bare=scalp?.state==='bare'
- const sparse=scalp?.state==='sparse'
+ // Do not assign male buzzcut (#6) to women whose sleek pulled-back hairline looks compact to scalpReading
+ const sparse=scalp?.state==='sparse'&&!isFemale
  if(bare||sparse){
    haircut=sparse?6:-1
    ranked.length=0
    if(sparse)Object.assign(hairAdjust,{hairLength:-.66,recession:.79,topCrop:-.15,taper:.27,taperHeight:.17,disorder:.47})
  }
- return {scalp,monochrome:Math.max(...skin)-Math.min(...skin)<12,brows:[0,1].map(k=>readBrow(photo,k)),skin,pigment,confidence:base[0].length>240,
-     hair:haircut,ranked:ranked.filter(u=>u.score>.58).slice(0,4),match:hairAdjust,hasSpecs:specs>.009,hasHair:map?(!bare&&(sparse||visibility>.08||top.length>360)):null,
-     metrics:{high,end,width,bang,length,visibility,specs,cropped,croppedLow}}
+ return {scalp,monochrome:Math.max(...skin)-Math.min(...skin)<12,brows:[0,1].map(k=>readBrow(photo,k)),skin,pigment,hairTint,hairShine,confidence:base[0].length>240,
+     hair:haircut,ranked:ranked.filter(u=>u.score>.52).slice(0,4),match:hairAdjust,hasSpecs:specs>.009,hasHair:map?(!bare&&(sparse||visibility>.08||top.length>360)):null,
+     metrics}
 }

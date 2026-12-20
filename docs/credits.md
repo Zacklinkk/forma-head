@@ -6,11 +6,17 @@
 
 [MIT 许可](../LICENSE)适用于 Forma 贡献者的原创程序。依赖库、数据集、模型、照片、音频和相应作者的作品保留各自的许可。代码仓库不分发人像原片、训练集、拟合权重、语音包或整套制作素材。
 
-- [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj) 提供三维示例使用的中性底模。模型文件标明 CC0，列明的原作者为 Data Collection AB、Joel Palmius 与 Jonas Hauquier。详见[随附资产的许可说明](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md)。示例读取头颈与眼部辅助面，转换坐标、细分和裁切，随后应用相形的脸侧形变。仓库不包含原始 OBJ。
+- [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj) 提供三维示例使用的中性底模。模型文件标明 CC0，列明的原作者为 Data Collection AB、Joel Palmius 与 Jonas Hauquier。详见[随附资产的许可说明](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md)。示例读取头颈与眼部辅助面，转换坐标、细分和裁切，随后应用相形的脸侧形变。仓库根目录的 [Forma.html](../Forma.html) 内嵌了该头颈与眼部子网格，保留 CC0 标注，不包含完整原始 OBJ。
 - [实验截图](face-lab.png) 展示独立示例。示例导出的 OBJ 只有当前头颈表面与眼部辅助网格，坐标按场景毫米写入。颈底开口，无材质、动画或绑定。
 - [拟合截图](photo-fit.png) 来自完整制作版。输入是上述底模的合成正面图，只修改了脸侧参数。系统只收到一张二维图像。右侧是本次拟合结果的斜侧视图，未使用侧面输入。
 - [首页展示图](portrait.png) 使用相形 7.6 完整制作版「精修」预设，在 WebGL 2 中从三个机位渲染。图中保留编辑后的角色外观。人像原片、个人参数文件和贴图文件未随仓库分发。
 - [分层渲染](layers.png) 沿用首页的精修脸型，关闭头发和眼镜，在同一机位下切换显示层。[Z-Anatomy 图谱](https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/9a4ec0a5c449c1594404eb8cf37634cb29e43379/Readme.md)经过头颈结构筛选、坐标变换、三角化、配准、材料调整与重新绑定。本图依 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。原作者及机构未对相形作出背书。
+
+### 视频与第三方代码
+
+- [产品演示与试用教程](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1) 的产品镜头基于 7.6 精修制作版。讲解角色使用新版目光与转头动作。片尾展示 7.7.1 公开试用页，GitHub 操作与鼠标指针为教学重绘，头模画面取自试用页。计算等待时间经过剪辑。二维对齐数字只表示片中单张照片的投影偏差。
+- 演示使用项目提供的 AI 生成人像。普通话旁白由 Qwen 的 Andre 音色合成，动作音效单独制作。图谱镜头的改编内容按下方 CC BY-SA 4.0 许可共享。素材和输出的使用范围请按各自权利核对。
+- [相机与关键点处理](../src/photo/gnm-perception.js) 参考 [Google GNM Prediction](https://google.github.io/GNM/prediction/index.html)，以 JavaScript 实现图像边缘权重、拍摄距离估计与外部数据读取等逻辑。[Google GNM 源码](https://github.com/google/GNM) 的[许可文本](GNM-LICENSE.txt)随附。此仓库不附带 GNM 模型或权重。
 
 ### 解剖图谱
 

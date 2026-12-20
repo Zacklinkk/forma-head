@@ -1,8 +1,10 @@
+import {preserveSurface} from './lib/triangle-care.js'
 import {registration}from './lib/registration.js'
 import {earArea}from './lib/ear-area.js'
 import {pinna}from './lib/auricular.js'
 import {advectNeck,neckWeight}from './lib/cervical.js'
 import {neckRig,throatKeys}from './lib/larynx.js'
+import {lipCorners}from './lib/talk-contact.js'
 import {trimKeys,sideValue,canthalKeys,vaultKeys,auricleKeys,orbitKeys,noseKeys,lipKeys,borderKeys,dentalKeys,broad,broadControls,jawDepth,pairs} from './cranial.js'
 // Shared, deterministic geometry kernel. Scene axes +X screen right, +Y superior, +Z anterior.
 export const pi = Math.PI, rad = pi / 180, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t
@@ -42,6 +44,7 @@ export class Volume {
    let {data:b,n,def,keys}=this, factors={orbit:0.82,spacing:1.24,chin:1.16,malar:1.04}
    this.character=registration(ctrl.character)
    this.body=this.layout?clamp(ctrl.feminine||0):0
+   this.neckBody=(!this.body&&this.layout)?clamp(ctrl.photoFeminine||0):0
    this.active=false;def.fill(0)
    const broadC=broadControls(ctrl)
    this.posterior=Object.values(broadC).some(x=>x!==0)?broadC:null
@@ -62,7 +65,9 @@ export class Volume {
  }
  // Shared trilinear evaluation in a reflected half-space, including jaw pivot and eye centres.
  add(x,y,z,o,j=0){
-   if(this.body){
+   if(this.body||this.neckBody){
+    const bodyAmt=this.body||(this.neckBody*smooth(-82,-122,y))
+    if(bodyAmt>1e-4){
     let {off,dims:d,step}=this.m.body
     let u=Math.abs(x)/step,v=(y-off[1])/step,w=(z-off[2])/step
     if(u>=0&&u<d[0]-1&&v>=0&&v<d[1]-1&&w>=0&&w<d[2]-1){
@@ -71,9 +76,9 @@ export class Volume {
      for(let c=0;c<3;c++){
       const a=t+c,b=a+sx
       const val=mix(mix(mix(D[a],D[a+3],w),mix(D[a+sy],D[a+sy+3],w),v),mix(mix(D[b],D[b+3],w),mix(D[b+sy],D[b+sy+3],w),v),u)
-      o[j+c]+=.01*this.body*(c===0&&x<0?-val:val)
+      o[j+c]+=.01*bodyAmt*(c===0&&x<0?-val:val)
      }
-    }
+    }}
    }
    if(this.character)this.character(x,y,z,o,j)
    if(this.posterior)broad(this.posterior,x,y,z,o,j)
@@ -115,7 +120,7 @@ function applyMorphs(rig,p,amounts,settings=null) {
 export const tissueKeys=[...auricleKeys,...orbitKeys,...noseKeys,...lipKeys,...borderKeys,'malarPad','buccalPad','mentalPad','browPad','cheekFill','masseter','temple','ears','lips','lipSide','cornerLevel','lipCurve','eversion','lowerEversion','lipPeak','lipDepth','mouthWidth','philtrum','eyeSize','slant']
 const earChannels=[...auricleKeys,'ears']
 const deepKeys=['nasal','bridge','tip','alar','rotation','malar','zygoma','browBone','orbit','spacing','maxilla','mandible','jawDrop','chin','chinWidth','jawArc','chinOut','lowerFace','width']
-export const shapeKeys=['feminine',...throatKeys,...trimKeys,...deepKeys,...tissueKeys,...vaultKeys,...dentalKeys,'eyeDepth','irisSize']
+export const shapeKeys=['feminine','photoFeminine',...throatKeys,...trimKeys,...deepKeys,...tissueKeys,...vaultKeys,...dentalKeys,'eyeDepth','irisSize']
 export const actionKeys=['joyPull','lipRaise','eyeOpen','innerRaise','cheekRaise','openSoft','lowerCover','speechRise','blinkL','blinkR','smile','wide','round','part','bite','press','sneer','flare','squint','lookLift','raise','knit','larynx']
 export function sculpt(p,brush,layer,ids) {
   const {center:[cx,cy,cz],radius:r,vec:[a,b,c],mirror}=brush
@@ -161,7 +166,7 @@ export class Rig{
     c[2]+=sideValue(C,'eyeDepth',sign)*2.77
     return c
    })
-   if(vol.active||vol.body||vol.posterior||vol.character||C.eyeDepth||C.eyeDepthBias){
+   if(vol.active||vol.body||vol.neckBody||vol.posterior||vol.character||C.eyeDepth||C.eyeDepthBias){
     for(let i=0,j=0;i<R.length;i+=3,j++){
      let x=R[i],y=R[i+1],z=R[i+2];vol.add(x,y,z,S,i)
      // Keep the lid margin close to the same globe even as the surrounding orbital rim changes.
@@ -211,6 +216,7 @@ export class Rig{
    }
    this.laryngeal?.bind(C,S)
    for(const b of sculpts)sculpt(S,b,this.kind,this.data.ID)
+   if(this.kind==='skin')this.repair=C.character?preserveSurface(this):null
    const pivot=vol.point(47.1,-18.2,-64.7)
    this.pivot=[0,pivot[1],pivot[2]]
    this.sclera=this.scleras[1]
@@ -266,6 +272,7 @@ export class Rig{
      let u=smooth(-25,2,R[i+2]);P[i+1]+=u*tongue*6;P[i+2]+=u*tongue*3.1
    }
   }
+  lipCorners(this,P,A)
   if(inverse)advectNeck(P,R,neck,inverse,this.settings)
   if(shapeSkin&&this.sclera){
     // Enforce eyelid contact after all edits, including brushes. Slide over the spherical cap.
@@ -307,4 +314,3 @@ export class Rig{
   }
  }
 }
-

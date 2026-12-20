@@ -1,5 +1,6 @@
+import {safeShape}from '../limits.js'
 import {strategyFor}from './strategy.js'
-import {fitSet,corrections}from '../lib/view-consensus.js'
+import {fitSet,corrections,solveMultiViewVolume}from '../lib/view-consensus.js'
 import {depthSets,depthStart}from './start-depth.js'
 import {chart,sets}from './checkpoints.js'
 import {syncSide,drawSection}from './sidepanel.js'
@@ -8,7 +9,8 @@ import {chooseFace}from './choose.js'
 import {portrait}from './locate.js'
 import {headEngine,headPlot,solveHead}from './head-fit.js'
 import {headPanel}from './head-panel.js'
-import {sortViews,profileImage}from './views.js'
+import {sortViews,profileImage,isVideoFile}from './views.js'
+import {refineHairWithSideViews}from './match-hair.js'
 import {imagePlane,readAppearance}from './read.js'
 import {browFit}from './brow-map.js'
 import {packAtlas}from './atlas.js'
@@ -17,7 +19,8 @@ import {photoLook,adoptTexture,dropLook,stripPrivate,packLook}from './color.js'
 import {outputModel}from '../export.js'
 import {detect,photoCanvas,segment,prepareDetector}from './detect.js'
 import {mixFit,inspect}from './solver.js'
-import {profileSteps,hydrate,headPose,regions}from './model.js'
+import {profileSteps,hydrate,headPose,regions,getRegion}from './model.js'
+import {estimatePhotoGender,resolveGenderState,genderAdjustedBase,applyGenderExtras}from './gender.js'
 import {asset,rad}from '../rig.js'
 import {labels,val,hairStyles,hairKeys,defaultControls}from '../control.js'
 import {alignImage}from './align.js'
@@ -52,8 +55,16 @@ export async function photoWorkbench(stage,state,dropped=null){
  let method=0
  const display={fold:false,slice:1,detail:-1,outline:true,mask:false,bare:false,brush:false,radius:15,strength:1}
  let shell=null,rest=null
- let verification=null,assembled=state,hairChoice=-2,startTime=0
+ let verification=null,assembled=state,hairChoice=-2,startTime=0,genderMode='auto',detectedGender=null
  const old={...state.values},captures=new Map()
+ const currentGender=()=>resolveGenderState(genderMode,detectedGender,Math.max(old.feminine||0,old.photoFeminine||0))
+ function syncGenderUI(){
+   const sel=$('#ph-gender')
+   if(!sel)return
+   const guess=resolveGenderState('auto',detectedGender,Math.max(old.feminine||0,old.photoFeminine||0))
+   sel.options[0].textContent=!detectedGender?'自动匹配':guess.fallback?'自动 · 沿用当前基底':'自动 · '+(guess.isFemale?'女性':'男性')+'基底'
+
+ }
  async function observe(angle,tilt){
    const key=angle+','+tilt
    if(captures.has(key))return captures.get(key)
@@ -142,10 +153,11 @@ export async function photoWorkbench(stage,state,dropped=null){
  const omitted=[]
  function updateSample(p){
    if(p!==photos[0]||!p?.plane||!p.parts)return
-   const {skin,brows,confidence,scalp}=readAppearance(p.plane)
+   const gState=currentGender()
+   const {skin,brows,confidence,scalp}=readAppearance(p.plane,{isFemale:gState.isFemale})
    Object.assign(p.appearance,{skin,brows,confidence,scalp})
    const prior=p.look
-   p.look=photoLook(model,p,stage.meshes.skin.userData.rig,old.feminine||0)
+   p.look=photoLook(model,p,stage.meshes.skin.userData.rig,gState.targetFeminine)
    if(prior&&prior.id!==state.look?.id)dropLook(prior)
  }
  function captureStroke(p){
@@ -176,6 +188,8 @@ export async function photoWorkbench(stage,state,dropped=null){
   if(photos[i]?.profile&&!filled(photos[i])&&valid().length===solution?.before.length){guidance();update();return}
   solve()
  })
+ // Use the same support probes whether or not the user visited an anatomy tab.
+ const internalReady=stage.internals().then(()=>true,()=>false)
  const vm=preview(stage,$('#ph-model'),state,$('#ph-yaw'))
  // Keep the whole head in a narrow side-view preview. Quantitative
  // recapture keeps the exact original field of view and principal point.
@@ -229,7 +243,7 @@ export async function photoWorkbench(stage,state,dropped=null){
   const side=obs.length>1
   const hint=$('#ph-tip')
   $('#ph-empty').hidden=!!p;$('#ph-idle').hidden=!!p
-  $('#ph-points').hidden=!p;$('#ph-tools').hidden=!p;button('selectFace').hidden=!p?.file||p.synthetic||p.example
+  $('#ph-points').hidden=!p;$('#ph-tools').hidden=!p;button('selectFace').hidden=!p?.file||p.fromVideo||p.synthetic||p.example
   button('lines').disabled=!complete
   button('marks').hidden=!!p?.profile
   button('estimateSide').hidden=!p?.profile||!!p.points.length&&!p.suggested
@@ -290,21 +304,29 @@ export async function photoWorkbench(stage,state,dropped=null){
   $('#ph-tabs').innerHTML=chips;$('#ph-tabs').hidden=photos.filter(Boolean).length<2
   $('#ph-views').innerHTML=rows
  }
- function calibrateHead(q){
+ function calibrateHead(q,base=q?.fitBase||old){
   discardFusion()
+  // Eye rims, tangents and the mesh guard edit the controls in place.
+  // Replaying a head-only change must start from the same face every time.
+  if(q.beforeHead){
+    q.solution={...q.beforeHead.solution}
+    q.vars=[...q.beforeHead.vars];q.changed=[...q.beforeHead.changed]
+    q.after=q.beforeHead.after;q.volume=null;q.profileSilhouette=null
+  }else q.beforeHead={solution:{...q.solution},vars:[...q.vars],changed:[...q.changed],after:q.after}
   shell??=headEngine(stage)
-  rest??=shell.at(old,state.brushes)
-  solveHead(model,shell,q,valid(),old,{enabled:enabled[5],prior:$('#ph-anatomy').checked,hairPrior:$('#ph-volumePrior').checked,asymmetry:$('#ph-bias').checked,brushes:state.brushes,rest})
-  q.volume=mergedVolume(model,q,enabled,$('#ph-bias').checked,...corrections(q,$('#ph-precise').checked))
+  const baseRest=shell.at(base,state.brushes)
+  const imgs=valid()
+  solveHead(model,shell,q,imgs,base,{enabled:enabled[5],prior:$('#ph-anatomy').checked,hairPrior:$('#ph-volumePrior').checked,asymmetry:$('#ph-bias').checked,brushes:state.brushes,rest:baseRest})
+  q.volume=solveMultiViewVolume(stage,model,q,imgs,base,enabled,$('#ph-bias').checked,$('#ph-precise').checked,state.brushes)
+  q.changed=Object.keys(q.solution).filter(k=>getRegion(k)>=0&&Math.abs((old[k]||0)-q.solution[k])>.0008)
  }
- function adapt(q){
+ function adapt(q,base=q?.fitBase||old){
   if($('#ph-brow').checked&&photos[0]){
-    // Brow knots are offsets from the original groom. Discard any prior
-    // knot proposal before fitting them to a newly moved brow pad.
-    for(const k of Object.keys(q.solution))if(/^brow(K|Thick|Density)/.test(k))q.solution[k]=old[k]||0
-    browFit(stage,q,photos[0].appearance,old,{enabled,asymmetry:$('#ph-bias').checked})
+    for(const k of Object.keys(q.solution))if(/^brow(K|Thick|Density|TailFine|Bend)/.test(k))q.solution[k]=base[k]||0
+    browFit(stage,q,photos[0].appearance,base,{enabled,asymmetry:$('#ph-bias').checked})
   }
-  calibrateHead(q)
+  calibrateHead(q,base)
+  q.changed=Object.keys(q.solution).filter(k=>getRegion(k)>=0&&Math.abs((old[k]||0)-q.solution[k])>.0008)
   vm.invalidate()
  }
  async function editHead(){
@@ -325,12 +347,23 @@ export async function photoWorkbench(stage,state,dropped=null){
   const desired=fresh&&info?.hair>=0?info.hair:-2
   const style=hairChoice===-1?desired:hairChoice
   const flags={...state.flags,...vm.visible}
-  let look=state.look,hairColor=state.hairColor
+  let look=state.look,hairColor=state.hairColor,hairTint=state.hairTint||null
   if(!fresh)return {...state,values:v,flags:compare?state.flags:flags}
-  v={...v}
+  v=applyGenderExtras({...v},old,solution.fitBase,factor,enabled)
   if(base.look&&$('#ph-skin').checked){
     look=fused?.look||base.look;v.photoColor=+factor.toFixed(3)
     v.monochrome=info.monochrome?factor:0
+  }
+  const st=(fused?.look||base.look)?.studio
+  if(st&&$('#ph-light')?.checked){
+    const quality=(fused?.look?.r2??base.look?.r2??.2)
+    const trust=Math.max(0, Math.min(.78,(quality-.055)*1.36))
+    for(const k of ['lightAngle','lightHeight','gain','warmth','exposure','flush','gloss']){
+      if(Number.isFinite(st[k])){
+        const b0=old[k]??defaultControls[k]
+        v[k]=+(b0+factor*trust*(st[k]-b0)).toFixed(k.startsWith('light')?0:3)
+      }
+    }
   }
   if(info?.hasSpecs){
     v.frameDepth=-.22*factor;v.frameSize=-.32*factor;v.frameRise=-.56*factor
@@ -342,12 +375,16 @@ export async function photoWorkbench(stage,state,dropped=null){
      const savedBang=v.fringeDrop
      Object.assign(v,info.match)
      if(info.match.fringeDrop!=null)v.fringeDrop=Math.max(-1,Math.min(1,savedBang+info.match.fringeDrop))
+     if(Number.isFinite(info.hairShine))v.hairShine=+((v.hairShine||1)*.45+info.hairShine*.55).toFixed(2)
      const [r,g,b]=info.pigment
-     if(info.scalp?.state==='sparse')hairColor=4
-     else if(r&&g&&b)hairColor=(r+g+b)/3>138?4:r>101?3:r>62&&r>b+17?1:b>r+5?2:0
-    }
+     if(info.scalp?.state==='sparse'){hairColor=4;hairTint=null}
+     else{
+       if(r&&g&&b)hairColor=(r+g+b)/3>138?4:r>101?3:r>62&&r>b+17?1:b>r+5?2:0
+       hairTint=info.hairTint||null
+     }
+    }else hairTint=null
   }
-  return {values:v,flags,hairColor,look,character:blendWarp(solution.volume,factor),combs:style>=0?[]:state.combs}
+  return {values:v,flags,hairColor,hairTint,look,character:blendWarp(solution.volume,factor),combs:style>=0?[]:state.combs}
  }
  async function groom(){
   if(closing)return
@@ -407,6 +444,20 @@ export async function photoWorkbench(stage,state,dropped=null){
   assembled=settings(candidate,r)
   vm.set(assembled,!!photos[0])
   $('#ph-look').hidden=!photos[0]
+  const lInfo=$('#ph-lightInfo'),st=(fused?.look||photos[0]?.look)?.studio
+  if(lInfo){
+    const notes=[]
+    if(solution&&!compare&&r>0&&solution.meshGuard){
+      const guard=solution.meshGuard
+      if(guard.lidScale<.97)notes.push('已减弱眉眼挤压，请复核眨眼')
+      if(guard.ctrlScale<.97)notes.push('造型调整保留 '+Math.round(guard.ctrlScale*100)+'%，请复核轮廓')
+      else if(guard.warpScale<.97)notes.push('已减弱局部形变，请复核轮廓')
+    }
+    if(solution&&!compare&&r>0&&st&&$('#ph-light')?.checked)notes.push('估计主光  '+(st.lightAngle>0?'+':'')+st.lightAngle+'°，仰角 '+st.lightHeight+'°')
+    if(solution?.profileSilhouette&&r===1&&!compare)notes.push('侧面轮廓已参与拟合')
+    if(photos[0]?.appearance?.sideHairPromoted!=null&&hairChoice===-1&&!compare&&r>0)notes.push('已参考侧面发型')
+    lInfo.hidden=!notes.length;lInfo.textContent=notes.join(' · ')
+  }
   $('#ph-fusion').hidden=!currentFusion()
   if($('#ph-fusion').hidden)text('#ph-textureInfo','')
   if(!$('#ph-fusion').hidden){
@@ -437,7 +488,7 @@ export async function photoWorkbench(stage,state,dropped=null){
   stats.hidden=!solution||a<0
   if(!solution||a<0){drawing.show(null,dots,lines,display);headPanel(root,null);return}
   const warp=compare?null:assembled.character
-  const out=inspect(model,solution,candidate,r,warp)[a],start=solution.before[a]
+  const out=inspect(model,solution,assembled.values,r,warp)[a],start=solution.before[a]
   display.strength=r
   out.head=solution.head?headPlot(solution.head,a,r,warp):null
   if(a===0&&verification?.aligned){
@@ -480,6 +531,9 @@ export async function photoWorkbench(stage,state,dropped=null){
   try{
    await tick();if(closing)return
    if(stroke)updateSample(photos[i])
+   const supported=await internalReady
+   if(closing)return
+   if(!supported)showError('解剖图谱未加载，本次只检查皮肤网格。')
    const validImages=valid()
    for(let p of validImages){
      if(p.parts!==undefined)continue
@@ -491,8 +545,26 @@ export async function photoWorkbench(stage,state,dropped=null){
      }catch{p.parts=null;showError('部分视角分区不可用，已保留可校正的估计轮廓')}
    }
    text('#ph-activity','拟合五官与全头轮廓')
-   performance.mark('forma:solve');solution=fitSet(model,validImages,old,{...strategy(),start:'current',depth:depthChoice(),rimOnly:$('#ph-rimOnly').checked,asymmetry:$('#ph-bias').checked,regions:[...enabled.slice(0,4),true]})
-   performance.mark('forma:fit');adapt(solution);performance.mark('forma:brows')
+   const gState=currentGender(),fitBase=genderAdjustedBase(old,gState)
+   performance.mark('forma:solve');solution=fitSet(model,validImages,fitBase,{...strategy(),start:'current',depth:depthChoice(),rimOnly:$('#ph-rimOnly').checked,asymmetry:$('#ph-bias').checked,regions:[...enabled.slice(0,4),true]})
+   solution.fitBase=fitBase;solution.genderState=gState
+   if(reset&&photos[0]?.plane){
+     photos[0].appearance=refineHairWithSideViews(readAppearance(photos[0].plane,{isFemale:gState.isFemale}),validImages,gState.isFemale)
+     const style=photos[0].appearance.hair
+     const sc=photos[0].appearance.scalp?.state
+     $('#ph-style').options[0].textContent=(sc==='sparse'&&!gState.isFemale)?'自动 · 稀疏短发':style>=0?'自动 · '+hairStyles[style][0]:sc==='bare'?'自动 · 露出头皮':'自动 · 保留原发型'
+   }
+   performance.mark('forma:fit');adapt(solution,fitBase);performance.mark('forma:brows')
+   if(reset&&photos[0]?.plane&&photos[0]?.appearance){
+     const skinRig=stage.meshes.skin.userData.rig
+     const cfg=safeShape(solution.volume?{...solution.solution,character:solution.volume}:solution.solution)
+     stage.supportKey=null
+     stage.field.solve(cfg)
+     skinRig.bind(stage.field,cfg,state.brushes)
+     const prevLook=photos[0].look
+     const nextLook=photoLook(model,photos[0],skinRig,gState.targetFeminine,solution.post?.[0]||null)
+     if(nextLook){photos[0].look=nextLook;if(prevLook&&prevLook.id!==state.look?.id)dropLook(prevLook)}
+   }
    await groom()
    if(startTime){
      performance.mark('forma:result')
@@ -549,7 +621,7 @@ export async function photoWorkbench(stage,state,dropped=null){
     }else group.profile.image.width=0
   }
   const n=used+(group.front?1:0)
-  status(n?'共检查 '+group.total+' 幅，采用 '+n+' 幅。'+(group.sides.some(p=>p.synthetic)||added?'推测侧照已降低权重。':'')+(added?'已预标正侧照，请点正侧面复核。':''):'保留已有侧照。可在移除相同方向的照片后重选。')
+  status(n?(group.fromVideo?'从转头视频抽检 '+group.total+' 帧，采用 '+n+' 个视角。'+(n>1&&group.front?'可用同段视频估计相对尺度。':group.front&&n===1?'未找到清晰侧面，按单图拟合。':''):'共检查 '+group.total+' 幅，采用 '+n+' 幅。')+(group.sides.some(p=>p.synthetic)||group.profile?.synthetic?'推测侧照已降低权重。':'')+(added?'已预标正侧照，请点正侧面复核。':''):'保留已有侧照。可在移除相同方向的照片后重选。')
  }
  async function batch(files,mode='batch'){
   if(closing||loading||!files.length)return
@@ -566,7 +638,7 @@ export async function photoWorkbench(stage,state,dropped=null){
   finally{busy();if(!group)vm.pause(false)}
   if(!group||closing)return
   group.start=start
-  if(group.front)return load(files[0],0,group)
+  if(group.front)return load(group.front.file||files[0],0,group)
   startTime=start
   addSides(group)
   display.detail=-1;i=0;drawing.choose(photos[0]);dots=true
@@ -599,13 +671,17 @@ export async function photoWorkbench(stage,state,dropped=null){
        if(closing)return
        performance.mark('forma:segment');p.parts=parts||null;p.plane=imagePlane(p,parts)
        p.appearance=readAppearance(p.plane)
-       performance.mark('forma:read');p.look=photoLook(model,p,stage.meshes.skin.userData.rig,old.feminine||0)
+       detectedGender=estimatePhotoGender(model,p)
+       syncGenderUI()
+       const gState=currentGender()
+       p.appearance=readAppearance(p.plane,{isFemale:gState.isFemale})
+       performance.mark('forma:read');p.look=photoLook(model,p,stage.meshes.skin.userData.rig,gState.targetFeminine)
        performance.mark('forma:color');vm.visible.specs=parts?p.appearance.hasSpecs:state.flags.specs
        vm.visible.hair=parts?p.appearance.hasHair:state.flags.hair
        hairChoice=parts?-1:-2
        $('#ph-style').value=hairChoice
-       const style=p.appearance.hair
-       $('#ph-style').options[0].textContent=p.appearance.scalp?.state==='sparse'?'自动 · 稀疏短发':style>=0?'自动 · '+hairStyles[style][0]:p.appearance.scalp?.state==='bare'?'自动 · 露出头皮':p.appearance.scalp?.state==='sparse'?'自动 · 稀疏发际':'自动 · 保留原发型'
+       const style=p.appearance.hair,sc=p.appearance.scalp?.state
+       $('#ph-style').options[0].textContent=(sc==='sparse'&&!gState.isFemale)?'自动 · 稀疏短发':style>=0?'自动 · '+hairStyles[style][0]:sc==='bare'?'自动 · 露出头皮':'自动 · 保留原发型'
      }
     }
    }catch(e){group?.dispose();p=null;showError(e.message)}
@@ -615,7 +691,7 @@ export async function photoWorkbench(stage,state,dropped=null){
    if(photos[j]){photos[j].image.width=0;dropLook(photos[j].look)}
    status()
    if(!j)clearAux()
-   if(!j)for(const slot of [1,2,3])if(group||example||photos[slot]?.synthetic||photos[0]?.example)remove(slot)
+   if(!j)for(const slot of [1,2,3])if(group||example||photos[slot]?.synthetic||photos[slot]?.fromVideo||photos[0]?.example||photos[0]?.file!==p.file)remove(slot)
    display.brush=false;display.detail=-1;photos[j]=p;dots=display.outline=true;i=j;drawing.choose(p)
    if(group)addSides(group)
    try{await solve(true)}finally{vm.pause(false)}
@@ -630,13 +706,15 @@ export async function photoWorkbench(stage,state,dropped=null){
  function pick(j){target=j;$('#ph-file').click()}
  function receive(files,dest){
   const list=Array.from(files)
-  if(list.length>1||typeof dest==='string')return batch(list,dest)
+  if(list.length>1||list.some(isVideoFile)||typeof dest==='string')return batch(list,typeof dest==='string'?dest:'batch')
   return load(list[0],dest)
  }
  $('#ph-file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';receive(files,target)}
  $('#ph-distance').onchange=e=>{if(photos[i]){photos[i].distance=+e.target.value;solve()}}
  $('#ph-strength').oninput=()=>{omitted.length=0;compare=false;verification=null;update();groom().catch(e=>showError(e.message))}
  $('#ph-skin').onchange=()=>{omitted.length=0;verification=null;update()}
+ if($('#ph-light'))$('#ph-light').onchange=()=>{omitted.length=0;verification=null;update()}
+ if($('#ph-gender'))$('#ph-gender').onchange=e=>{omitted.length=0;verification=null;discardFusion();genderMode=e.target.value;solve(true)}
  $('#ph-brow').onchange=()=>solve()
  $('#ph-style').onchange=async e=>{
    omitted.length=0;compare=false;verification=null;hairChoice=+e.target.value;vm.visible.hair=true
@@ -757,7 +835,7 @@ export async function photoWorkbench(stage,state,dropped=null){
    case 'pick':pick(j);break
    case 'view':select(j);break
    case 'remove':status();remove(j);solution=null;select(i);await solve(true);break
-   case 'clear':display.bare=display.mask=false;display.outline=true;vm.bare(false);status();photos.forEach((p,k)=>remove(k));solution=null;compare=lines=false;vm.visible.hair=state.flags.hair;vm.visible.specs=state.flags.specs;await groom();select(0);break
+   case 'clear':detectedGender=null;genderMode='auto';if($('#ph-gender'))$('#ph-gender').value='auto';syncGenderUI();display.bare=display.mask=false;display.outline=true;vm.bare(false);status();photos.forEach((p,k)=>remove(k));solution=null;compare=lines=false;vm.visible.hair=state.flags.hair;vm.visible.specs=state.flags.specs;await groom();select(0);break
    case 'minus':drawing.zoom(.69);break
    case 'plus':drawing.zoom(1.45);break
    case 'reset':if(display.detail>=0)focusPart(-1);else drawing.zoom(0);break

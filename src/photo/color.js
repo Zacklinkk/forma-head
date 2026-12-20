@@ -4,6 +4,7 @@ import {registerAtlas,atlasFor,retainAtlas,releaseAtlas,faceAtlas}from './atlas.
 import {smooth,clamp}from '../rig.js'
 import {at}from './head-scan.js'
 import {traces,primary}from './model.js'
+import {estimatePhotoLighting}from './lighting.js'
 const {abs,exp,hypot,min,max,round,sqrt}=Math
 const bell=x=>exp(-.5*x*x)
 const fields=new Map()
@@ -19,7 +20,7 @@ export function adoptTexture(previous,canvas){
  registerAtlas(id,canvas)
  const values=fields.get(previous.id)
  if(values)fields.set(id,values)
- return {id,tint:previous.tint.slice()}
+ return {id,tint:previous.tint.slice(),studio:previous.studio,intrinsicSkin:previous.intrinsicSkin}
 }
 export function dropLook(look){if(look?.id){releaseAtlas(look.id);fields.delete(look.id)}}
 // A local weighted affine inverse map. The chart is positioned on the original
@@ -86,14 +87,18 @@ function skinMargin(im){
  const scale=im.w/(w*im.plane.s)
  return (u,v)=>smooth(2.15,9.7,d[Math.floor(u*w/im.w)+Math.floor(v*h/im.h)*w]*scale)
 }
-export function photoLook(model,im,skin,feminine){
+export function photoLook(model,im,skin,feminine,cam=null){
  const {appearance:q,plane:v}=im
  if(!q?.confidence||!v||v.s<.59)return null
- const estimate=q.skin
+ const sample=chart(model,im),S=skin.rest,clear=skinMargin(im)
+ const lighting=estimatePhotoLighting(im,skin,sample,clear,cam,feminine)
+ const estimate=lighting?.intrinsicSkin||q.skin
  const base=[226.-8.*feminine,181.-9.*feminine,163.-9.*feminine]
  const bright=estimate[0]*.28+estimate[1]*.55+estimate[2]*.17
  const tint=estimate.map((n,k)=>+clamp((n/(base[k]+.001))**.88,.235,1.22).toFixed(4))
- const sample=chart(model,im),S=skin.rest,clear=skinMargin(im)
+ const pts=im.points
+ const mouthGap=pts?.length>=468?hypot(pts[13][0]-pts[14][0],pts[13][1]-pts[14][1])/max(12,hypot(pts[33][0]-pts[263][0],pts[33][1]-pts[263][1])):1
+ const lipRgb=(mouthGap<.095&&lighting?.lip?.count>=18)?lighting.lip.rgb:null
  const uv=[0,0],A=new Int8Array(S.length)
  const spec=q.hasSpecs
  const pixels=v.rgb,w=v.w,h=v.h
@@ -127,29 +132,38 @@ export function photoLook(model,im,skin,feminine){
    const L=light(index)
    m*=smooth(.34,.69,L/max(30.,bright))*smooth(256.,227.,L)
    if(m<.015)continue
+   const shMult=lighting?lighting.vertexMultiplier(j):[1,1,1]
+   const shLum=.28*shMult[0]+.55*shMult[1]+.17*shMult[2]
    let r=0,g=0,b=0,total=0
    for(let i=0;i<observations.length;i++){
-    const p=observations[i],xx=u+p[0],yy=t+p[1],l=read(xx,yy),q=light(l)
-    if(q<.53*bright||q>1.29*bright||v.region(xx,yy)!==3)continue
+    const p=observations[i],xx=u+p[0],yy=t+p[1],l=read(xx,yy),q=light(l)/max(.5,shLum)
+    if(q<.48*bright||q>1.34*bright||v.region(xx,yy)!==3)continue
     const wt=1.-i*.023
-    total+=wt;r+=pixels[l]*wt;g+=pixels[l+1]*wt;b+=pixels[l+2]*wt
+    total+=wt;r+=(pixels[l]/shMult[0])*wt;g+=(pixels[l+1]/shMult[1])*wt;b+=(pixels[l+2]/shMult[2])*wt
    }
    if(total<5)continue
    r/=total;g/=total;b/=total
    const scene=.28*r+.55*g+.17*b
-   // Suppress low frequency illumination. Keep pigmentation, not the light
-   // direction of the source studio or cast shadows of a pair of glasses.
+   // Suppress directional illumination via Order-1 SH normal de-lighting while preserving true pigmentation.
    for(let k=0;k<3;k++){
-    const avg=k===0?r:k===1?g:b,hf=pixels[index+k]-avg
+    const avg=k===0?r:k===1?g:b,pxDelit=pixels[index+k]/shMult[k],hf=pxDelit-avg
     const chroma=avg-estimate[k]-(scene-bright)
-    const dz=.76*clamp(hf,-38,27)+.45*clamp(chroma,-29,22)+.14*clamp(scene-bright,-55,42)
+    const dz=.76*clamp(hf,-38,27)+.48*clamp(chroma,-30,24)+.08*clamp(scene-bright,-45,35)
     A[j+k]=round(clamp(dz*m,-42,35))
+   }
+   // Transfer de-lit lip vermilion pigmentation onto anatomical lip cushion when lips are closed/relaxed
+   if(lipRgb&&lip>.18&&a<25&&y>-82&&y<-53&&z>9){
+    const wLip=confidence*lip*smooth(25,14,a)*smooth(-82,-75,y)*smooth(-53,-60,y)*.56
+    for(let k=0;k<3;k++){
+     const targetLip=lipRgb[k]-estimate[k]
+     A[j+k]=round(clamp(A[j+k]+wLip*clamp(targetLip,-44,38),-46,40))
+    }
    }
  }
  const id=key()
  fields.set(id,A)
  faceAtlas(id,im,skin,sample,clear)
- return {id,tint}
+ return {id,tint,studio:lighting?.studio||null,intrinsicSkin:estimate,r2:lighting?.r2??0}
 }
 export function mountLook(s,look,amount=1){
  const attr=s.meshes.skin.geometry.attributes
@@ -171,7 +185,7 @@ export function mountLook(s,look,amount=1){
 }
 export function stripPrivate(s){
  if(!s.look)return s
- return {...s,look:{tint:s.look.tint}}
+ return {...s,look:{tint:s.look.tint,studio:s.look.studio}}
 }
 export function packLook(look){
  const data=fields.get(look?.id)

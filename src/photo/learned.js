@@ -29,7 +29,7 @@ export function conditioned(model,images,old,opts){
     // a dozen independent sliders saturate on a low contrast photograph.
     const [lo,hi]=key===plain?commonBand(plain):[-.39,.39]
     const a=q.values[key],p=m.average?.[i]??m.center[i]
-    const estimated=raw?a:clamp(p+(a-p)*attenuation,lo,hi)
+    const estimated=raw?clamp(a,lo,hi):clamp(p+(a-p)*attenuation,lo,hi)
     const c=raw?1:gain*(1-restore)
     v[key]=(old[key]||0)*(1-c)+estimated*c
     active.push(key)
@@ -68,6 +68,7 @@ export function uncertainty(k,g,options){
  if(/Turn|ramusWidth|ramusDepth|earHollow|jawTaper|jawSlope|malarSweep/.test(k))return real?.79:clamp(.26*(options.editGain??1),.025,.75)
  let p=g===0?(eyeActions.test(k)?.46:.39):g===1?.25:g===2?.31:.19
  if(k==='width'||k==='spacing'||k==='mouthWidth')p+=.12
+ if(k==='lowerFace'||k==='chinWidth'||k==='jawArc'||k==='jowl'||k==='chinRound'||k==='jawRound')p+=.11
  if(real)p=.37+.95*p
  if(k.endsWith('Bias'))p*=.72
  return clamp(p*(options.editGain??1),.024,1.2)

@@ -1,3 +1,4 @@
+import {helixSupport}from './visible-rims.js'
 import {profileScale}from './profile-scale.js'
 import {projectedVolume}from '../lib/registration.js'
 import {estimateVault,priors}from './vault.js'
@@ -194,6 +195,7 @@ export function solveHead(model,mesh,face,photos,old,{enabled=true,asymmetry=fal
    views=evidence(mesh,previous,model,face,old,photos,base,views,rear.length)
  }
  const opt=minimize(mesh,P,base,views,asymmetry)
+ if(enabled&&face.learned&&!face.learned.raw)helixSupport(views,photos,opt.values,base)
  for(const k of opt.keys)face.solution[k]=enabled?opt.values[k]:old[k]||0
  face.changed=[...new Set([...face.changed.filter(k=>!headKeys.includes(k.replace(/Bias$/,''))),
     ...opt.keys.filter(k=>Math.abs((old[k]||0)-face.solution[k])>.0005)])]

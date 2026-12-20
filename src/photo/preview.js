@@ -12,13 +12,28 @@ export function preview(s,el,state,angleLabel){
  let yaw=0,pitch=0,zoom=1,drag=null,frame=0,prev=null,value=state.values
  let prevWarp=null,prevCombs=null,live=true,tilt=null,settings=state,unchanged=true,paused=false,rendered=''
  const hairTint=s.hair.mat.uniforms.hairTint.value.clone()
- function style(c,set){
+ const savedLightDir=s.u.lightDir.value.clone()
+ const savedUniforms=Object.fromEntries(['gain','warmth','exposure','gloss','flush'].map(k=>[k,s.u[k].value]))
+ function style(c,set,neutralLight=false){
    mountLook(s,set.look,c.photoColor)
    s.u.monochrome.value=c.monochrome||0
    Object.assign(s.options,set.flags,{flowView:0})
    for(let k of hairKeys)s.options[k]=c[k]
-   const color=colors.hairColor[set.hairColor]||colors.hairColor[0]
-   s.hair.mat.uniforms.hairTint.value.set(...color.slice(1).match(/../g).map(q=>parseInt(q,16)/255))
+   if(Array.isArray(set.hairTint)&&set.hairTint.length===3){
+     s.hair.mat.uniforms.hairTint.value.set(...set.hairTint)
+   }else{
+     const color=colors.hairColor[set.hairColor]||colors.hairColor[0]
+     s.hair.mat.uniforms.hairTint.value.set(...color.slice(1).match(/../g).map(q=>parseInt(q,16)/255))
+   }
+   if(neutralLight){
+     const la=-25*Math.PI/180,lh=29*Math.PI/180
+     s.u.lightDir.value.set(Math.sin(la)*Math.cos(lh),Math.sin(lh),Math.cos(la)*Math.cos(lh))
+     s.u.gain.value=1;s.u.warmth.value=.025;s.u.exposure.value=1.012;s.u.gloss.value=.88;s.u.flush.value=.58
+   }else{
+     const la=(c.lightAngle??-25)*Math.PI/180,lh=(c.lightHeight??29)*Math.PI/180
+     s.u.lightDir.value.set(Math.sin(la)*Math.cos(lh),Math.sin(lh),Math.cos(la)*Math.cos(lh))
+     for(const k of ['gain','warmth','exposure','gloss','flush'])if(Number.isFinite(c[k]))s.u[k].value=c[k]
+   }
  }
  const visible={specs:state.flags.specs,hair:state.flags.hair}
  let bald=false
@@ -81,7 +96,7 @@ export function preview(s,el,state,angleLabel){
    const out=document.createElement('canvas')
    out.width=730;out.height=820
    try{
-    style(c,set)
+    style(c,set,true)
     s.resize(out.width,out.height,1)
     Object.assign(s.cam,{zoom:((kind===3||kind===5)?552:kind===4?475:405)/h,yaw:-angle,pitch:tiltAngle,
      panX:extra*Math.sin(r),panY:(kind===3||kind===5)?52:kind===4?-13:-3})
@@ -122,6 +137,6 @@ export function preview(s,el,state,angleLabel){
   bare(v){bald=v;unchanged=false;rendered='';schedule()},
   flush(){cancelAnimationFrame(frame);frame=0;unchanged=false;draw(true)},
   schedule,look,resize,visible,capture,
-  dispose(){live=false;cancelAnimationFrame(frame);s.hair.mat.uniforms.hairTint.value.copy(hairTint);Object.assign(s.cam,cam);Object.assign(s.options,opts);s.setMode(mode);s.resize()}
+  dispose(){live=false;cancelAnimationFrame(frame);s.hair.mat.uniforms.hairTint.value.copy(hairTint);s.u.lightDir.value.copy(savedLightDir);for(const [k,v]of Object.entries(savedUniforms))s.u[k].value=v;Object.assign(s.cam,cam);Object.assign(s.options,opts);s.setMode(mode);s.resize()}
  }
 }

@@ -2,13 +2,34 @@
 
 **从一张照片生成可编辑的 3D 头部模型。在浏览器里捏脸、试发型，也能看到皮肤下面的结构。**
 
-![相形 Forma 7.6 的精修头部模型，保留发丝、眼镜和皮肤纹理的三个视角](docs/portrait.png)
+**[下载三维试用页](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma.html)**　·　[横版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Director.mp4)　·　[竖版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Portrait.mp4)　·　[视频章节与字幕](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1)
+
+[![相形 Forma 7.6 的精修头部模型，保留发丝、眼镜和皮肤纹理的三个视角](docs/portrait.png)](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1)
 
 *「精修」预设 · 从左至右为 36° 斜侧、正面和 90° 侧面。三个视角均由同一个三维模型在浏览器中渲染。*
 
-[照片怎么变成模型](#从照片到参数) · [运行小实验](#先动手) · [建模与贴图](#几何贴图与光照) · [实测结果](#单张照片能还原多少) · [素材与许可](#素材与许可)
+[照片怎么变成模型](#从照片到参数) · [试用版玩法](#先动手) · [建模与贴图](#几何贴图与光照) · [实测结果](#单张照片能还原多少) · [素材与许可](#素材与许可)
 
-> **仓库范围**　这里提供 Forma 7.6 的编辑器源码、几何处理工具和验证脚本。**三维小实验和发型检查可独立运行**。照片拟合和解剖分层依赖完整制作版，所需的标定表、预计算模型和部分素材未随仓库提供。
+## 让 AI 助手打开试用版
+
+把下面四行一起复制给能操作你电脑的 Agent。点代码框右上角的复制按钮即可。
+
+```text
+请把这个仓库克隆到本机新文件夹
+https://github.com/Zacklinkk/forma-head
+用浏览器打开根目录的 Forma.html，
+带我试调「颊部转折」。
+```
+
+**自己打开也很简单。** 在 GitHub 搜索 `Zacklinkk/forma-head`，进入同名项目，点绿色 **Code → Download ZIP**。[直接下载仓库 ZIP](https://github.com/Zacklinkk/forma-head/archive/refs/heads/main.zip) 也可以。解压后双击最外层的 **`Forma.html`**。请用支持 WebGL 2 的浏览器打开，看到头模和六个滑杆就可以动手了。无需安装 Node.js、Blender 或启动服务器。
+
+> **能试用哪些功能？** 网页内置公开的中性头模，支持六项脸侧调节、旋转、线框、截面对比和 OBJ 导出，可断网使用。视频前半段展示完整制作版，**从 01:49 开始演示公开试用版的获取和操作**。制作版的照片拟合、发型、语音与解剖分层需要单独的模型、标定表和素材，仓库未附这些数据。
+
+## 7.7.1 更新
+
+- **照片和视频**　从[转头视频](src/photo/video-views.js)中选取不同角度的帧。用[多视角联合拟合](src/lib/aniso-multiview.js)和[侧面轮廓](src/lib/profile-tangent-solver.js)约束面部深度，按[可见轮廓](src/photo/visible-rims.js)核对脸侧与耳轮。
+- **精修与动态**　[局部拖动](src/lib/nullspace-drag.js)与[网格修正](src/lib/triangle-care.js)减少相邻区域的异常形变。讲解角色的[目光与头部转动](src/lib/look-turn.js)共用动作时间轴，发音时[两侧嘴角](src/lib/talk-contact.js)也跟随。
+- **公开试用版**　[`Forma.html`](Forma.html) 已包含几何示例需要的网格和代码。开发者可以单独运行 `node tests/public.mjs`，检查示例与源码是否一致，并测试转头、手动动作和三角面修正。
 
 ## 可以用来做什么
 
@@ -40,22 +61,28 @@
 
 **正面差不多宽的两张脸，为什么转到 45° 后看起来很不一样？**
 
-[脸侧转折实验](examples/face-lab.mjs) 使用公开的 MakeHuman 中性头模和编辑器里的 [`planes()`](src/lib/facial-planes.js)。只需 Node.js 22 和支持 WebGL 2 的浏览器。下载 [`base.obj` 原始文件](https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)，在仓库根目录运行以下命令。
+双击仓库根目录中的 `Forma.html`。从「正面」切到「45°」，用同一个头模试两次调整。
+
+1. 向右拉动「颊部转折」。观察右侧俯视图，绿色截线相对灰色初始线向后退了多少？点「查看初始」来回比较。
+2. 点「还原」，再向右拉动「下颌角外展」。切到「侧面」，打开「线框」，检查哪些区域跟着变了。
+3. 点击「导出 OBJ」，浏览器会下载 `Forma-Head.obj`。可以把它导入 Blender 继续观察。
+
+![脸侧转折实验的三维头模、形状滑杆与实时横截面](docs/face-lab.png)
+
+<details>
+<summary>从源码重新生成试用页，或检查发型配置</summary>
+
+[示例构建脚本](examples/face-lab.mjs) 使用公开的 MakeHuman 中性头模和编辑器里的 [`planes()`](src/lib/facial-planes.js)。构建只需 Node.js 22。保存 [`base.obj` 原始文件](https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)，在仓库根目录运行以下命令。
 
 ```sh
 node examples/face-lab.mjs ./base.obj
 ```
 
-双击生成的 `qa/face-lab.html`，点「还原」，然后试两次调整。
+输出为 `qa/face-lab.html`，可以与根目录 `Forma.html` 对照。修改示例后，将输出复制到根目录并改名为 `Forma.html`，再运行 `node tests/public.mjs`。
 
-1. 向右拉动「颊部转折」，从正面切到 45°。观察绿色截线相对灰色初始线向后退了多少。
-2. 还原后向右拉动「下颌角外展」。看两侧轮廓如何向外移动，再打开「线框」检查哪些区域跟着变了。
+也可以直接运行 `node engine/salon.mjs check`。它会校验 **19 款发型、53 个共用控制项**，将预设清单写入 `qa/v76/salon.json`。两项示例都不需要安装 npm 依赖。
 
-示例支持旋转、对照和导出 OBJ。它演示六个局部形状参数，独立运行，无需安装 npm 依赖。照片识别需使用完整制作版。
-
-![脸侧转折实验的三维头模、形状滑杆与实时横截面](docs/face-lab.png)
-
-也可以直接运行 `node engine/salon.mjs check`。它会校验 **19 款发型、53 个共用控制项**，将预设清单写入 `qa/v76/salon.json`。两项示例都不需要安装 Blender。
+</details>
 
 ## 几何、贴图与光照
 
@@ -107,7 +134,7 @@ node examples/face-lab.mjs ./base.obj
 - **交互与显示**　[编辑器](src/app.js) · [三维场景](src/stage.js) · [表情与动作](src/motion.js) · [毛发](src/hair.js)
 - **离线制作**　[几何依赖](engine/requirements-geometry.txt) · [Blender 入口](engine/blend) · [网页构建清单](build.mjs) · [视觉模型清单](engine/vision.mjs)
 
-完整网页构建还需要 `src/assets/`、生成的标定模块、`build/` 下的网格、贴图与拟合算子，以及 `source/` 下的视觉模型等输入。仅安装 npm 依赖无法补齐这些文件。
+完整制作版源码的自动造型先验可从 `model.styleWeights` 读取自备标定表，缺少该表时保留手动选择。完整网页构建还需要 `src/assets/`、生成的标定模块、`build/` 下的网格、贴图与拟合算子，以及 `source/` 下的视觉模型等输入。仅安装 npm 依赖无法补齐这些文件。
 
 ## 素材与许可
 

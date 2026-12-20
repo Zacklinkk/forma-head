@@ -1,3 +1,5 @@
+import {turnAim} from './lib/look-turn.js'
+import {presenter} from './lib/presenter.js'
 // Articulatory targets, event timing and secondary motion for the face.
 import {smooth,clamp,mix,seeded,rad} from './rig.js'
 const {sin,cos,exp,max,min,abs}=Math
@@ -158,6 +160,13 @@ export class Motion {
    c=this.sampleExpression(now,c)
    let t=now,v=allow?c.vitality??1:0
    const s=atSpeech(track,playhead),speaking=!!track
+   const show=track?.id==='walkthrough'?presenter(playhead,Motion.closure):null
+   const manualYaw=c.yaw||0
+   if(show){
+     c={...c,yaw:manualYaw+show.yaw,nod:(c.nod||0)+show.nod,roll:(c.roll||0)+show.roll,
+         smile:(c.smile||0)+show.smile,squint:(c.squint||0)+show.squint,raise:(c.raise||0)+show.raise}
+     v=0
+   }
    const rate=(speaking?26:17)*(c.blinkRate??1)
    if(this.lastRate!==rate){this.nextBlink=t+max(0,this.nextBlink-t)*this.lastRate/rate;this.lastRate=rate}
    if(t>=this.nextBlink&&v>0){
@@ -166,6 +175,7 @@ export class Motion {
      this.blinkN++;this.schedule(rate)
    }
    let blink=max(Motion.closure(t-this.manualBlink,.37),v?Motion.closure(t-this.blinkAt,this.blinkSpan):0)
+   if(show)blink=max(blink,show.eyes)
    if(t>=this.nextGaze){
      this.prev=this.gaze;this.gazeAt=t
      this.gazeTime=.054+this.r()*.078
@@ -181,7 +191,8 @@ export class Motion {
    }
    const A={},dur=t-this.pulse
    let pivot=0
-   if(dur>0&&dur<3.15){
+   const turning=dur>0&&dur<3.15
+   if(turning){
     pivot=25*smooth(0,.57,dur)-47*smooth(.84,1.75,dur)+22*smooth(2.05,3.08,dur)
    }
    let talk=speaking?(c.acting??1):0
@@ -201,6 +212,23 @@ export class Motion {
    A.squint=clamp((c.squint||0)+.29*max(A.smile,0)+.16*max(0,-tone)*talk)
    A.blinkL=max(blink,c.blinkL||0,c.close||0);A.blinkR=max(blink,c.blinkR||0,c.close||0)
    const closed=max(A.blinkL,A.blinkR)
+   if(speaking||turning){
+     // Blend into fixation so clicking Turn off-axis cannot snap both
+     // pupils to the camera. Suppress independent idle glances mid-turn.
+     const engagement=turning?smooth(0,.16,dur)*(1-smooth(2.92,3.15,dur)):0
+     const drift=1-.95*engagement
+     const idleX=A.gazeX,idleY=A.gazeY
+     A.gazeX=clamp((c.gazeX||0)+.63*gx*v*drift,-.4,.4)
+     A.gazeY=clamp((c.gazeY||0)+.61*gy*v*drift-.035*blink,-.28,.31)
+     A.fixate=speaking?1:engagement
+     if(!speaking){
+       A.gazeX=mix(idleX,A.gazeX,engagement);A.gazeY=mix(idleY,A.gazeY,engagement)
+     }
+     A.aimYaw=manualYaw*smooth(9,32,abs(manualYaw))*.76+(show?.aimYaw||0)
+     if(turning)A.aimYaw+=turnAim(dur,0,.57,27)-turnAim(dur,.84,1.75,51)+turnAim(dur,2.05,3.08,24)
+     A.aimPitch=show?.aimPitch||0
+     if(show)A.breathe=.65*sin(1.71*run-.48)
+   }
    A.lookLift=(1-closed)*A.gazeY*3.5
    const joy=max(A.smile,0)
    A.joyPull=clamp(joy*(.64+.34*joy))
@@ -217,6 +245,24 @@ export class Motion {
      const gain=k==='jaw'?(c.jawSpeech??1):1
      A[k]=clamp((c[k]||0)*(1-s.closure)*(speaking?1.-.82*smooth(.0,.46,s.energy):1.)+s[k]*force*gain)
    }
+   // A rounded vowel narrows both commissures, while a front vowel
+   // widens the whole mouth. Jaw, lip seal and cheek tension run on
+   // different time constants, independent of the resting expression.
+   if(speaking){
+     const loud=clamp(.58*s.energy+.42*s.accent)
+     const open=clamp(s.jaw*2.84)
+     const accent=smooth(.04,.35,s.jaw)*(.73+.27*loud)
+     const strength=clamp(force,0,1.26)
+     A.jaw=clamp(A.jaw+(c.jawSpeech??1)*s.jaw*strength*(.195+.184*accent))
+     A.part=clamp(A.part+s.part*strength*(.13+.16*open))
+     const lateral=strength*(s.wide*2.44-.57*s.round-.56*s.jaw+.32*accent)
+     A.lateralSpeech=lateral
+     A.verticalSpeech=strength*(1.46*s.wide-2.64*s.jaw-.91*s.round+.25*s.accent*loud*(1-s.closure))
+     A.depthSpeech=strength*(1.05*s.round-.82*s.wide+.36*s.jaw)
+     A.speechBias=clamp(.059*Math.sin(run*2.46+.2)+.034*s.gesture,-.085,.085)
+     A.cheekRaise=clamp(A.cheekRaise+.101*s.wide+.053*s.accent*loud)
+     A.joyPull=clamp(A.joyPull+.106*s.wide-.063*s.round)
+   }
    A.openSoft=A.jaw
    // Maintain the visible labial line over the incisors. Both lips translate
    // together, independently of jaw rotation and actual bilateral opening.
@@ -232,4 +278,3 @@ export class Motion {
    return A
  }
 }
-

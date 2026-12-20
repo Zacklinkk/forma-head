@@ -5,6 +5,7 @@ import {conditioned,uncertainty}from './learned.js'
 import {useSides}from './turn.js'
 import {depthStart}from './start-depth.js'
 import {projectedVolume}from '../lib/registration.js'
+import {applyGNMStickyLipsPrior}from './gnm-perception.js'
 import {compensate} from './response.js'
 import {clamp,rad}from '../rig.js'
 import {isPaired}from '../cranial.js'
@@ -77,8 +78,8 @@ export function variables(model,views,current,opts){
      if(asym)for(const k of ['browTurn','orbitTurn','malarTurn','malarSweep','cheekTurn','jawTurn','jawTaper','jawSlope'])K[k+'Bias']=.37
    }
  }
- const P=prior(views[0].image)
  const aperture=opening(views[0].image)
+ const P=applyGNMStickyLipsPrior(aperture,prior(views[0].image))
  const open=clip((aperture-.025)/.17,0,1)
  if(open>.02){
   K.jaw+=.28*open;K.part+=.15*open

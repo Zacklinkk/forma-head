@@ -82,7 +82,7 @@ function setLayer(){
  let c=colors.shirtColor[state.shirtColor],h=colors.hairColor[ui.compare?0:state.hairColor]
  function rgb(color){return color.slice(1).match(/../g).map(a=>parseInt(a,16)/255)}
  stage.shirt.material.uniforms.shirtColor.value.set(...rgb(c))
- stage.hair.mat.uniforms.hairTint.value.set(...rgb(h))
+ stage.hair.mat.uniforms.hairTint.value.set(...(!ui.compare&&Array.isArray(state.hairTint)&&state.hairTint.length===3?state.hairTint:rgb(h)))
  const bg=[['#f3f6fa','#dbe1e9','#bdc7d7'],['#ffffff','#f7f7f7','#e1e4e8'],['#616c7d','#353e51','#161b26'],['#fff8ef','#e5dbce','#bcb1a4']][state.bg]
  bg.forEach((q,j)=>$('#view').style.setProperty('--c'+(j+1),q))
  const U=stage.u
@@ -338,7 +338,7 @@ function resetTab(){
    if(k==='shape'){s.brushes=[];ui.preset=0;if(ui.pages.shape===5)s.flags.trace=true}
    if(k==='act')ui.emotion=0
    if(k==='voice')speech.setRate(1)
-   if(k==='hair'){s.combs=[];s.hairColor=0;s.flags.hair=true}
+   if(k==='hair'){s.combs=[];s.hairColor=0;s.hairTint=null;s.flags.hair=true}
    if(k==='light'){s.bg=s.shirtColor=0;s.flags.clay=false;ui.light=0}
    if(k==='anatomy'){ui.part=-1;s.flags.pads=false;s.flags.sectionPads=true;study.focus();highlight()}
  })
@@ -453,6 +453,7 @@ async function restore(file,quiet=false){
    if(!Array.isArray(b.center)||b.center.length!==3||!Array.isArray(b.vec)||b.vec.length!==3||![...b.center,...b.vec,b.radius].every(Number.isFinite)||b.radius<8||b.radius>46||Math.hypot(...b.vec)>b.radius*.24||Math.hypot(...b.center)>350)throw Error('推拉记录无效')
    clean.brushes.push({center:b.center,vec:b.vec,radius:b.radius,mirror:!!b.mirror})
  }
+ if(Array.isArray(a.hairTint)&&a.hairTint.length===3&&a.hairTint.every(v=>Number.isFinite(v)&&v>=0&&v<=1))clean.hairTint=a.hairTint.slice()
  if(a.character){clean.character=validateWarp(a.character);registration(clean.character)}
  if(a.combs)clean.combs=validComb(a.combs)
  if([0,-1,1].includes(a.side))clean.side=a.side
@@ -530,7 +531,7 @@ async function press(btn,cmd){
      const next=await photoWorkbench(stage,state,a==='quickPhoto'?btn:null)
      if(next){
        ui.preset=ui.emotion=-1
-       mutate(s=>{s.values=next.values;s.character=next.character;s.look=next.look;s.hairColor=next.hairColor;s.combs=next.combs||[]
+       mutate(s=>{s.values=next.values;s.character=next.character;s.look=next.look;s.hairColor=next.hairColor;s.hairTint=next.hairTint||null;s.combs=next.combs||[]
          Object.assign(s.flags,next.flags)})
        ui.tool='orbit';await setMode(0);front()
        toast('已生成可编辑的三维头像，可撤销')
@@ -542,7 +543,7 @@ async function press(btn,cmd){
  }
  if(a==='tab'){tab(b);return}
  if(a==='avatar'){
-   const current=state.values.feminine>=.5?1:0
+   const current=(state.values.feminine>=.5||state.values.photoFeminine>=.5)?1:0
    if(i===current)return
    versions[current]=clone(state)
    const old=state;state=clone(versions[i]||basis(i?4:3));state.flags.live=old.flags.live
@@ -654,7 +655,7 @@ async function press(btn,cmd){
    refresh(false);stage.changed=true
  }else if(a==='lighting'){
    ui.light=i;mutate(s=>{for(let k of lightKeys.slice(0,5))s.values[k]=lights[i][1][k]??defaultControls[k]})
- }else if(a==='color')mutate(s=>{s[b]=Number(d)})
+ }else if(a==='color')mutate(s=>{s[b]=Number(d);if(b==='hairColor')s.hairTint=null})
  else if(a==='flag')mutate(s=>{s.flags[b]=!s.flags[b]})
  else if(a==='part')part(i)
  else if(a==='deselect'){ui.part=-1;highlight();refresh(false)}
@@ -827,4 +828,3 @@ async function init(){
  }
 }
 init()
-

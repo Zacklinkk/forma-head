@@ -114,7 +114,7 @@ export class Stage {
    this.changed=true;return
   }
   this.supportKey=key
-  this.revision++;this.field.solve(c);this.u.alternate.value=c.feminine||0
+  this.revision++;this.field.solve(c);this.u.alternate.value=Math.max(c.feminine||0,c.photoFeminine||0)
   for(let mesh of Object.values(this.meshes)){
    let r=mesh.userData.rig
    r.bind(this.field,c,brushes)
@@ -222,6 +222,21 @@ export class Stage {
   this.inv.copy(this.m).invert()
   this.group.matrix.copy(this.m);this.group.matrixWorldNeedsUpdate=true
   this.updateLayer()
+  if(A.fixate){
+    // The target lives outside the moving head. Map the ray into local
+    // eye space, including the moving head pivot, roll and camera offset.
+    const eye=this.eyes.eyes[0].position.clone().lerp(this.eyes.eyes[1].position,.5).applyMatrix4(this.m)
+    const axis=this.camera.position.clone().sub(eye).normalize()
+    const steer=new T.Euler(-(A.aimPitch||0)*rad,(A.aimYaw||0)*rad,0,'YXZ')
+    axis.applyEuler(steer).transformDirection(this.inv)
+    const lock=A.fixate*Math.min(1,Math.max(0,(axis.z-.25)/.39))
+    const horizontal=Math.atan2(axis.x,Math.max(.02,axis.z)),vertical=Math.asin(Math.max(-1,Math.min(1,axis.y)))
+    // Soft mechanical end stops. The shader supplies binocular convergence.
+    const soft=(x,a,b)=>Math.sign(x)*(Math.min(a,Math.abs(x))+(b-a)*Math.tanh(Math.max(0,Math.abs(x)-a)/(b-a)))
+    const x=soft((A.gazeX||0)+lock*Math.tan(Math.min(1,Math.max(-1,horizontal))),.245,.409)
+    const y=soft((A.gazeY||0)+lock*vertical,.146,.224)
+    A={...A,gazeX:x,gazeY:y,lookLift:(1-Math.max(A.blinkL||0,A.blinkR||0))*y*3.9}
+  }
   let S=this.meshes.skin
   if(!S.visible&&this.meshes.atlas?.visible&&this.mode!==2)S.userData.rig.pose(A,this.inv.elements,null,true)
   for(let mesh of Object.values(this.meshes))if(mesh.visible){
@@ -262,4 +277,3 @@ export class Stage {
   this.changed=false;this.hasFrame=true
  }
 }
-

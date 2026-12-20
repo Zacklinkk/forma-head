@@ -69,7 +69,7 @@ function trim({rest, triangles, lines}, y=-134) {
 const {rest, triangles, lines} = trim(refine(model))
 const pos = new Float32Array(rest), normals = new Float32Array(rest.length)
 const params = {}, inputs = []
-let active = 1, yaw = 45, original = false, wire = false
+let active = 1, yaw = 0, original = false, wire = false
 function deform() {
   const frame = {leftPlane: sideAmounts(params,-1), rightPlane: sideAmounts(params,1)}
   pos.set(rest)
@@ -267,7 +267,7 @@ $('wire').onclick=()=>{wire=!wire;$('wire').setAttribute('aria-pressed',String(w
 $('compare').onclick=()=>{original=!original;refresh()}
 $('reset').onclick=()=>{
   for (const {key} of inputs) params[key]=0
-  active=1;original=false;wire=false;yaw=45
+  active=1;original=false;wire=false;yaw=0
   $('wire').setAttribute('aria-pressed','false');refresh()
 }
 for (const b of document.querySelectorAll('[data-pose]')) b.onclick=()=>{yaw=Number(b.dataset.pose);draw()}
@@ -291,6 +291,5 @@ $('save').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-params.cheekTurn=.83
 refresh()
 new ResizeObserver(()=>{draw();plot()}).observe(canvas)

@@ -9,6 +9,7 @@ import {labels,parts,$,all,defaultControls,spec,val} from './control.js'
 import {points,groups}from './lib/handles.js'
 import {responses}from './lib/handle-data.js'
 import {projectDrag}from './lib/project-drag.js'
+import {nullspaceDrag}from './lib/nullspace-drag.js'
 groups[8]=browGroup
 const growsUp=['upperLip','bridge','malar','lips','browBone','eyeSize','cheekFill','upperLid','lowerLid','underEye','browInner','browArch','browTail','lipSupport','lipSide','eversion','lowerEversion','mentalPad','jawEdge','ramus','crown','foreheadHeight','earTop','earRim','earBowl','earTilt','maxilla','jowl']
 const growsDown=['lowerLip','chin','neckLength','earLobe','submental','columella','noseLength','lipCurve','jawDrop']
@@ -174,7 +175,13 @@ export function interactions(app){
      if(h.point!==ui.browPoint){ui.browPoint=h.point;app.refresh(false)}
      drag.brow=browDrag(s,h,app,drag.old)
    }
-   if(h&&!drag.brow)drag.response=projectDrag(s,h,h.jac,drag.old,ui,app,Math.abs(Math.sin((s.cam.yaw-(motion.lastA.yaw||0))*rad))>.59,labels,val)
+   if(h&&!drag.brow){
+     const sinYaw=Math.abs(Math.sin((s.cam.yaw-(motion.lastA.yaw||0))*rad))
+     if((e.altKey||state.flags.lockFront)&&sinYaw>.34){
+       drag.response=nullspaceDrag(s,h,drag.old,ui,app,labels,val)
+     }
+     if(!drag.response)drag.response=projectDrag(s,h,h.jac,drag.old,ui,app,sinYaw>.59,labels,val)
+   }
    if(h)h.el.classList.add('hot')
    canvas.classList.add('held')
  }
@@ -309,4 +316,3 @@ export function interactions(app){
     let b=structuredClone(app.get());app.param('cut',clamp(b.values.cut+(e.key==='ArrowRight'?.025:-.025),.08,.92));app.record(b)}}
  return updateMarkers
 }
-

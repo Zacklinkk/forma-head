@@ -24,7 +24,7 @@ export function markup(){
         <b>一张照片生成三维头像</b>
         <p>尽量拍全头顶、两耳和下巴<br>双眼清晰，面部自然放松</p>
         ${btn('front','upload','选择正面照','primary')}
-        <div class="ph-small">也可以多选或拖入同一人的多角度照片</div>
+        <div class="ph-small">也可多选多角度照片，或拖入 3~5 秒左右转头短视频</div>
         ${globalThis.FORMA_ASSETS?.['reference.jpg']?btn('example','circle-play','用原图试一试','plain ph-demo'):''}
        </div>
       </div>
@@ -34,7 +34,7 @@ export function markup(){
      </div>
      <div class="ph-ground">
       <div id="ph-points" hidden>${btn('marks','scan-face','标点','')+btn('estimateSide','scan-face','轮廓预标','')+btn('lines','layers-2','叠线','')+btn('undo','rotate-ccw','还原','')}</div>
-      <span class="ph-note" id="ph-idle">支持 JPG、PNG 和 WebP</span>
+      <span class="ph-note" id="ph-idle">支持 JPG、PNG、WebP 与 MP4/MOV 短视频</span>
      </div>
     </div>
     <div class="ph-cell">
@@ -59,9 +59,9 @@ export function markup(){
      <div id="ph-views"></div>
      <p id="ph-hint" class="ph-tip"></p>
      <details id="ph-batch" class="ph-more">
-      <summary>自动匹配多张照片</summary>
-      <p class="ph-tip">选择同一位成人的照片，自动保留一张正面和每侧一张斜侧照。请先确认照片属于同一人。</p>
-      ${btn('batch','image','选择多张照片','secondary full')}
+      <summary>多张照片或转头短视频</summary>
+      <p class="ph-tip">可一次多选同一人的多角度照片，或选一段 3~5 秒从正面缓慢左右转头的视频，按清晰度选择不同视角。同段视频优先保持成像尺度一致。</p>
+      ${btn('batch','image','导入多图或转头视频','secondary full')}
       <div id="ph-synthetic" hidden>
        <p class="ph-tip">也可补充由这张正面照生成的斜侧图。推测图只提供低权重的轮廓参考，优先保留实拍侧照。</p>
        <div class="ph-batch-controls">${btn('synthetic','','导入推测图','secondary')+btn('grid','','拆分四宫格','secondary')}</div>
@@ -93,7 +93,12 @@ export function markup(){
     </div>
     <div id="ph-look" hidden>
      <div class="ph-row"><h3>头像外观</h3><span class="ph-small" id="ph-timing"></span></div>
-     <label class="ph-check"><input type="checkbox" id="ph-skin" checked>带入肤色与面部纹理</label>
+     <label class="ph-check" for="ph-gender">造型基底</label>
+     <select id="ph-gender" aria-label="选择造型基底"><option value="auto">自动匹配</option><option value="female">女性基底</option><option value="male">男性基底</option></select>
+     <label class="ph-check"><input type="checkbox" id="ph-skin" checked>带入固有肤色与去阴影肤纹</label>
+     <p class="ph-tip">自动匹配只用于选择造型起点。眉眼、耳廓和表情仍按照片拟合。</p>
+     <label class="ph-check"><input type="checkbox" id="ph-light" checked>匹配照片主光、色温与红润光泽</label>
+     <p class="ph-tip" id="ph-lightInfo" hidden></p>
      <div id="ph-fusion" hidden>
       ${btn('fuse','layers-2','融合多视角肤纹','secondary')}
       <p class="ph-tip" id="ph-textureInfo" aria-live="polite"></p>
@@ -132,6 +137,6 @@ export function markup(){
    <div class="ph-actions">${btn('cancel','','取消','plain')+btn('download','download','存 GLB','secondary','直接下载拟合的三维头像')+btn('apply','check','应用模型','primary')}</div>
   </div>
  </div>
- <input type="file" id="ph-file" multiple accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+ <input type="file" id="ph-file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm" hidden>
  <div role="status" aria-live="polite" id="ph-error" hidden></div>`
 }

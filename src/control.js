@@ -13,7 +13,7 @@ import {demos,localVoices} from './speech.js'
 export const $=s=>document.querySelector(s)
 export const all=s=>Array.from(document.querySelectorAll(s))
 export const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-export const labels={...extraLabels,pomade:'定型后梳',grooves:'梳齿纹理',hemTurn:'内扣与外翘',curtain:'薄刘海覆盖',blowout:'蓬松吹整',barrel:'大卷弧度',faceVeil:'脸侧碎发',tailBloom:'马尾散开',recession:'发际与头顶稀疏度',frameRise:'镜架高度',frameSize:'镜片大小',frameDepth:'镜架前后',noRim:'无框程度',monochrome:'黑白强度',earFold:'对耳轮起伏',earTragus:'耳屏与对耳屏',earCrease:'耳前与耳后沟',earRoot:'耳根凹口',helixTurn:'上耳轮外旋',earJoin:'耳垂贴合',partLow:'颈侧垂落',templeArc:'额角蓬起',combAcross:'横向侧梳',combBack:'前落与后梳',combRise:'前发抬升',photoColor:'照片肤色与细节',combRadius:'梳理范围',combStrength:'梳理力度',
+export const labels={...extraLabels,pomade:'定型后梳',grooves:'梳齿纹理',hemTurn:'内扣与外翘',curtain:'薄刘海覆盖',blowout:'蓬松吹整',barrel:'大卷弧度',faceVeil:'脸侧碎发',tailBloom:'马尾散开',recession:'发际与头顶稀疏度',frameRise:'镜架高度',frameSize:'镜片大小',frameDepth:'镜架前后',noRim:'无框程度',monochrome:'黑白强度',earFold:'对耳轮起伏',earTragus:'耳屏与对耳屏',earCrease:'耳前与耳后沟',earRoot:'耳根凹口',helixTurn:'上耳轮外旋',earJoin:'耳垂贴合',partLow:'颈侧垂落',templeArc:'额角蓬起',combAcross:'横向侧梳',combBack:'前落与后梳',combRise:'前发抬升',photoColor:'照片肤色与细节',photoFeminine:'照片女性基底',combRadius:'梳理范围',combStrength:'梳理力度',
  jawTaper:'下颌向内收束',jawSlope:'下颌线斜度',malarSweep:'颧弓前后弧度',orbitTurn:'外眼眶后收',browTurn:'眉弓外缘转折',malarTurn:'颧部转折',cheekTurn:'颊部转折',jawTurn:'下颌转折',templeSpan:'耳上颅宽',earHollow:'耳前凹陷',ramusWidth:'下颌角外展',ramusDepth:'下颌角前后',
  eyeLevel:'眼眶高低',browSpan:'眉间距',browHeight:'整眉高低',browBody:'眉弓上下宽度',noseOffset:'鼻尖左右位置',lipOffset:'口唇左右位置',chinOffset:'颏尖左右位置',lowerHeight:'下面部高度',midHeight:'中面部高度',
  nasal:'鼻部整体',bridge:'鼻梁高度',tip:'鼻尖前突',alar:'鼻翼宽度',rotation:'鼻尖上旋',
@@ -62,7 +62,7 @@ export const parts=[
 export const nav=[['shape','塑形','sliders-horizontal'],['anatomy','解剖','layers'],['hair','发型','hair'],['act','表情','face-slightly-smiling'],['voice','语音','audio-lines'],['light','光影','sun']]
 export const layerList=[[0,'皮肤','user-round'],[1,'肌肉','muscle'],[2,'骨骼','bone'],[3,'对照','layers-2'],[4,'切面','scan-search']]
 export const tools=[['orbit','旋转','orbit'],['pinch','捏脸','pinch'],['brush','推拉','brush'],['head','转头','head']]
-export const tips={comb:'拖动发束，空白处可以旋转视角',orbit:'拖动旋转视角，滚轮缩放，双击回正',pinch:'拖动面部控制点，调整对应的骨骼或软组织',brush:'直接拖动皮肤，按 Shift 沿表面法线推拉',head:'拖动改变头部朝向，双击回正'}
+export const tips={comb:'拖动发束，空白处可以旋转视角',orbit:'拖动旋转视角，滚轮缩放，双击回正',pinch:'拖动面部控制点调整骨骼或软组织；侧视按住 Alt 可锁正面轮廓调深度',brush:'直接拖动皮肤，按 Shift 沿表面法线推拉',head:'拖动改变头部朝向，双击回正'}
 export const tabs={
  shape:['常用','眼眉','鼻部','轮廓','口唇','比例','头颈','耳部','眉睫'],
  anatomy:['结构索引','分层观察','切面测量'],
@@ -83,10 +83,10 @@ export {hairKeys,hairStyles}from './lib/groom-styles.js'
 export const poseKeys=[...actionKeys,'close','jaw','jawSide','tongue','gazeX','gazeY','yaw','nod','roll']
 export const defaultControls=Object.fromEntries([...shapeKeys,...pairs.map(k=>k+'Bias'),...poseKeys,...lightKeys,'frameRise','frameSize','frameDepth','noRim',...hairKeys,'pupil'].map(k=>[k,0]))
 Object.assign(defaultControls,{combRadius:42,combStrength:.73,photoColor:1,dentalCover:.65,jawSpeech:1,lightAngle:-25,lightHeight:29,gain:1,warmth:.025,exposure:1.012,gloss:.88,detail:.91,flush:.58,cut:.46,span:.134,opacity:1,rate:1,articulation:1,acting:1,vitality:1,blinkRate:1,spring:1,hairShine:1,fiberDensity:1,radius:22,strength:.68})
-export const defaults=()=>({side:0,values:{...defaultControls},combs:[],flags:{combMirror:false,live:!matchMedia('(prefers-reduced-motion: reduce)').matches,hair:true,specs:true,symmetry:true,clay:false,pads:false,sectionPads:true,trace:true,follow:false,normal:false},brushes:[],hairColor:0,shirtColor:0,bg:0})
+export const defaults=()=>({side:0,values:{...defaultControls},combs:[],flags:{combMirror:false,live:!matchMedia('(prefers-reduced-motion: reduce)').matches,hair:true,specs:true,symmetry:true,lockFront:false,clay:false,pads:false,sectionPads:true,trace:true,follow:false,normal:false},brushes:[],hairColor:0,shirtColor:0,bg:0})
 const range={
  pomade:[0,1,.01,'%'],grooves:[0,1,.01,'%'],curtain:[0,1,.01,'%'],recession:[0,1,.01,'%'],monochrome:[0,1,.01,'%'],frameRise:[-1,1,.01],frameSize:[-1,1,.01],frameDepth:[-1,1,.01],noRim:[0,1,.01,'%'],
- photoColor:[0,1,.01,'%'],cutStyle:[0,5,1],feminine:[0,1,.01,'%'],dentalCover:[0,1,.01,'%'],jawSpeech:[.4,1.3,.01,'×'],yaw:[-52,52,1,'°'],nod:[-21,23,1,'°'],roll:[-21,21,1,'°'],gazeX:[-.34,.34,.01],gazeY:[-.23,.23,.01],
+ photoColor:[0,1,.01,'%'],cutStyle:[0,5,1],feminine:[0,1,.01,'%'],photoFeminine:[0,1,.01,'%'],dentalCover:[0,1,.01,'%'],jawSpeech:[.4,1.3,.01,'×'],yaw:[-52,52,1,'°'],nod:[-21,23,1,'°'],roll:[-21,21,1,'°'],gazeX:[-.34,.34,.01],gazeY:[-.23,.23,.01],
  smile:[-.78,1,.01],lightAngle:[-119,119,1,'°'],lightHeight:[-48,82,1,'°'],
  exposure:[.55,1.39,.01],gain:[.2,1.97,.01],gloss:[0,1.95,.01],detail:[0,1.85,.01],flush:[0,1.85,.01],
  fiberDensity:[0,1.9,.01,'×'],hairShine:[0,1.75,.01,'×'],blinkRate:[.44,1.76,.02,'×'],vitality:[0,1.7,.01,'×'],spring:[0,1.65,.01,'×'],articulation:[.4,1.26,.01,'×'],acting:[0,1.8,.01,'×'],rate:[.6,1.45,.05,'×'],
@@ -135,7 +135,7 @@ export function panelHTML(ui,state,speech){
  const grid=(kind,P,picked)=>'<div class="preset-grid">'+P.map((v,j)=>choice(kind+':'+j,v[0],j===picked)).join('')+'</div>'
  let out=''
  if(tab==='shape'){
-   if(i===0||i===5)out+=action('fitPhoto','scan-face','照片捏脸','ph-open full','导入正面照或多个视角，拟合五官与轮廓')
+   if(i===0||i===5)out+=action('fitPhoto','scan-face','照片捏脸','ph-open full','导入照片或 3~5 秒转头视频，拟合五官、轮廓与光影')+toggle('lockFront','侧视锁正面调深度',state)
    if(i===5){
     const target=ratios[ui.metric]
     out+=group('正面比例','scan-face',toggle('trace','叠加轮廓',state)+'<div class="compKey"><span>参考图</span><span>当前模型</span></div>'+fields(target.key)+ratioTable(ui),action('front','focus','正面','plain','回到正面',15))
@@ -154,8 +154,8 @@ export function panelHTML(ui,state,speech){
     '建议切到侧面并放大。拖动耳廓中心调位置，耳轮和耳垂可以分别调节。','沿眉弓自由拖动六个点。点选后，橙色控制点调整上下两缘。'
    ])[i])
    if(i===0&&state.look)out+=fields('photoColor')+detail(state.look.id?'已带入照片色彩，导出菜单可保存含肤纹的完整参数。':'已载入照片的整体肤色。')
-   if(i===0)out+='<div class="segments portraits">'+choice('avatar:0','男性底模',V.feminine<.5)+choice('avatar:1','女性底模',V.feminine>=.5)+'</div>'
-   if(i===0&&! (V.feminine>=.5))out+=group('造型底稿','columns-2','<div class="segments bases">'+['原图拟合','调形一','调形二','精修'].map((k,j)=>choice('basis:'+j,k,ui.basis===j)).join('')+'</div>')
+   if(i===0)out+='<div class="segments portraits">'+choice('avatar:0','男性底模',!(V.feminine>=.5||V.photoFeminine>=.5))+choice('avatar:1','女性底模',V.feminine>=.5||V.photoFeminine>=.5)+'</div>'
+   if(i===0&&!(V.feminine>=.5||V.photoFeminine>=.5))out+=group('造型底稿','columns-2','<div class="segments bases">'+['原图拟合','调形一','调形二','精修'].map((k,j)=>choice('basis:'+j,k,ui.basis===j)).join('')+'</div>')
    if(i===3||i===6||i===7||ui.tool==='pinch')out+='<div class="segments views">'+[0,1,3,5].map((j,k)=>choice('pose:'+j,['正面','斜侧','侧面','背面'][k],false)).join('')+'</div>'
    out+='<div class="segments halves">'+[['两侧联动',0],['人物左侧',1],['人物右侧',-1]].map(([n,k])=>choice('side:'+k,n,state.side===k)).join('')+'</div>'
    out+='<div class="segments tuning">'+['常用范围','局部微调','扩展范围'].map((n,k)=>choice('tune:'+k,n,(ui.tuning||0)===k)).join('')+'</div>'
@@ -276,4 +276,3 @@ export function panelHTML(ui,state,speech){
  }
  return out
 }
-

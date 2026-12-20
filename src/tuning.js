@@ -25,7 +25,7 @@ export const commonBand=k=>bands[k]||[-.7,.73]
 export const amplitude=k=>bands[k]?.[2]||1
 const round=x=>Math.round(1000*x)/1000
 export function windowFor(k,current,tuning=0){
- if(k==='feminine')return [0,1,.01]
+ if(k==='feminine'||k==='photoFeminine')return [0,1,.01]
  if(k.startsWith('lash')||k==='browDensity')return [-1,1,.01]
  const [min,max]=commonBand(k),end=amplitude(k)
  if(tuning===2)return [-end,end,.005]
