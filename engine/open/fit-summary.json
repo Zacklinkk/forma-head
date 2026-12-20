@@ -1,0 +1,16 @@
+{
+  "train": 1000,
+  "test": 152,
+  "mean": {
+    "allControls": 0.23577,
+    "visible15": 0.34272,
+    "field": 0.40056,
+    "presetAccuracy": 0.6579
+  },
+  "prediction": {
+    "allControls": 0.19815,
+    "visible15": 0.25579,
+    "field": 0.40086,
+    "presetAccuracy": 0.9539
+  }
+}

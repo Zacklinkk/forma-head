@@ -1,3 +1,5 @@
+import {detect as readImage} from './photo/detect.js'
+import {measurements as measure} from './photo/estimate.js'
 import {mount as mountProbe}from './probe/probe.js'
 import {safeShape} from './limits.js'
 import {pairs,sideValue,isPaired,bilateral} from './cranial.js'
@@ -811,7 +813,7 @@ async function init(){
      document.title='相形 · Forma ｜ 发束测量'
    }
    $('#loading').hidden=true;timeZero=performance.now()/1000
-   if(globalThis.FORMA_QUICK||location.hash==='#photo'){
+   if((globalThis.FORMA_QUICK&&!location.hash)||location.hash==='#photo'){
     stage.bind(currentSettings(),state.brushes,state.combs);setLayer()
     press(null,'fitPhoto').catch(e=>toast(e.message,4100))
    }else render(performance.now(),true)
@@ -820,6 +822,7 @@ async function init(){
      await casebook({...api,restore,refresh,press,tab,setMode,render,mutate},globalThis.FORMA_TRIAL)
    }
    window.formaReady=true
+   if(__FORMA_TEST__)window.calibrate={readImage,measure}
    if(__FORMA_TEST__)window.lab={stage,study,measures,demos,Motion,safeShape,hairStyles,hairKeys,lightKeys,shapeKeys,defaultControls,get:()=>state,ui,motion,speech,param,setMode,restore,refresh,render,markDirty,press,tab,part,frame:()=>last,lock:x=>frameLock=x}
    requestAnimationFrame(loop)
  }catch(e){

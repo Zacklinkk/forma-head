@@ -138,9 +138,9 @@ export function panelHTML(ui,state,speech){
    if(i===0||i===5)out+=action('fitPhoto','scan-face','照片捏脸','ph-open full','导入照片或 3~5 秒转头视频，拟合五官、轮廓与光影')+toggle('lockFront','侧视锁正面调深度',state)
    if(i===5){
     const target=ratios[ui.metric]
-    out+=group('正面比例','scan-face',toggle('trace','叠加轮廓',state)+'<div class="compKey"><span>参考图</span><span>当前模型</span></div>'+fields(target.key)+ratioTable(ui),action('front','focus','正面','plain','回到正面',15))
-    out+=detail('点选一行即可切换测量线。参考图和初始渲染各自提取标志点，编辑后按同一组网格锚点的投影变化估算。表格固定为正面静息比例，叠线跟随表情。')
-    out+=detail('参考图的轮廓只在接近正面时显示。下颌区和颏部的初始标线分别取眼睛至下巴距离的 72% 和 88%。数值用于比较面部形态，不是美观评分。')
+    out+=group('正面比例','scan-face',toggle('trace','叠加轮廓',state)+'<div class="compKey"><span>中性底模</span><span>当前模型</span></div>'+fields(target.key)+ratioTable(ui),action('front','focus','正面','plain','回到正面',15))
+    out+=detail('点选一行即可切换测量线。用同一组网格锚点比较中性底模和当前模型的正面投影。表格固定为正面静息比例，叠线跟随表情。')
+    out+=detail('中性底模的轮廓只在接近正面时显示。下颌区和颏部的初始标线分别取眼睛至下巴距离的 72% 和 88%。数值用于比较面部形态，不是美观评分。')
     return out
    }
    if(ui.tool==='brush')out+=group('自由推拉','brush',fields('radius','strength')+toggle('symmetry','左右对称',state)+toggle('normal','沿表面法线推拉',state)+detail('在脸上拖动，或按住 Shift 垂直于表面推拉。')+pair(sec('clearBrush','trash-2','清除推拉'),sec('tool:orbit','check','完成')))
@@ -155,7 +155,7 @@ export function panelHTML(ui,state,speech){
    ])[i])
    if(i===0&&state.look)out+=fields('photoColor')+detail(state.look.id?'已带入照片色彩，导出菜单可保存含肤纹的完整参数。':'已载入照片的整体肤色。')
    if(i===0)out+='<div class="segments portraits">'+choice('avatar:0','男性底模',!(V.feminine>=.5||V.photoFeminine>=.5))+choice('avatar:1','女性底模',V.feminine>=.5||V.photoFeminine>=.5)+'</div>'
-   if(i===0&&!(V.feminine>=.5||V.photoFeminine>=.5))out+=group('造型底稿','columns-2','<div class="segments bases">'+['原图拟合','调形一','调形二','精修'].map((k,j)=>choice('basis:'+j,k,ui.basis===j)).join('')+'</div>')
+   if(i===0&&!(V.feminine>=.5||V.photoFeminine>=.5))out+=group('造型底稿','columns-2','<div class="segments bases">'+['中性','短发','柔和','精修'].map((k,j)=>choice('basis:'+j,k,ui.basis===j)).join('')+'</div>')
    if(i===3||i===6||i===7||ui.tool==='pinch')out+='<div class="segments views">'+[0,1,3,5].map((j,k)=>choice('pose:'+j,['正面','斜侧','侧面','背面'][k],false)).join('')+'</div>'
    out+='<div class="segments halves">'+[['两侧联动',0],['人物左侧',1],['人物右侧',-1]].map(([n,k])=>choice('side:'+k,n,state.side===k)).join('')+'</div>'
    out+='<div class="segments tuning">'+['常用范围','局部微调','扩展范围'].map((n,k)=>choice('tune:'+k,n,(ui.tuning||0)===k)).join('')+'</div>'

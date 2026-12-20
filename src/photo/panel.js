@@ -25,7 +25,7 @@ export function markup(){
         <p>尽量拍全头顶、两耳和下巴<br>双眼清晰，面部自然放松</p>
         ${btn('front','upload','选择正面照','primary')}
         <div class="ph-small">也可多选多角度照片，或拖入 3~5 秒左右转头短视频</div>
-        ${globalThis.FORMA_ASSETS?.['reference.jpg']?btn('example','circle-play','用原图试一试','plain ph-demo'):''}
+        ${globalThis.FORMA_ASSETS?.['example.jpg']?btn('example','circle-play','试用三维渲染示例','plain ph-demo'):''}
        </div>
       </div>
       <div class="ph-tools" id="ph-tools" hidden>
@@ -58,6 +58,7 @@ export function markup(){
      <div class="ph-row"><h3>参考视角</h3>${btn('clear','trash-2','清空','plain')}</div>
      <div id="ph-views"></div>
      <p id="ph-hint" class="ph-tip"></p>
+     ${globalThis.FORMA_ASSETS?.['side-a.jpg']?btn('estimates','circle-play','加入示例的左右斜侧照','plain full'):''}
      <details id="ph-batch" class="ph-more">
       <summary>多张照片或转头短视频</summary>
       <p class="ph-tip">可一次多选同一人的多角度照片，或选一段 3~5 秒从正面缓慢左右转头的视频，按清晰度选择不同视角。同段视频优先保持成像尺度一致。</p>
@@ -65,7 +66,6 @@ export function markup(){
       <div id="ph-synthetic" hidden>
        <p class="ph-tip">也可补充由这张正面照生成的斜侧图。推测图只提供低权重的轮廓参考，优先保留实拍侧照。</p>
        <div class="ph-batch-controls">${btn('synthetic','','导入推测图','secondary')+btn('grid','','拆分四宫格','secondary')}</div>
-       ${globalThis.FORMA_ASSETS?.['left1.png']?btn('estimates','circle-play','试用原图的推测侧视图','plain full'):''}
       </div>
      </details>
      <p id="ph-batch-status" class="ph-tip" role="status" hidden></p>

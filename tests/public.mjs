@@ -51,7 +51,7 @@ assert.ok((a-x)*(d-y)-(b-y)*(c-x)>0)
 assert.ok(Math.abs(x+a+c-1)<1e-9 && Math.abs(y+b+d+.1)<1e-9)
 
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n')
-const page = read('Forma.html')
+const page = read('examples/Face-Lab-Standalone.html')
 const mesh = page.match(/^const model = (\{.*\});$/m)
 assert.ok(mesh)
 const {rest:vertices, faces} = JSON.parse(mesh[1])

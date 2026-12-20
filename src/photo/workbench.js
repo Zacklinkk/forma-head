@@ -820,13 +820,13 @@ export async function photoWorkbench(stage,state,dropped=null){
    case 'clearHead':
      if(photos[i]){photos[i].headEdits={};photos[i].foreheadEdits={};await editHead()}
      break
-   case 'example':await load(new File([await asset('reference.jpg')],'reference.jpg',{type:'image/jpeg'}),0,null,true);break
+   case 'example':await load(new File([await asset('example.jpg')],'example.jpg',{type:'image/jpeg'}),0,null,true);break
    case 'style':$('#ph-style').value=j;await $('#ph-style').onchange({target:$('#ph-style')});break
    case 'batch':case 'synthetic':case 'grid':pick(a);break
    case 'estimates':{
     if(!photos[0]?.example)return
-    const files=await Promise.all(['left1.png','right1.png'].map(async name=>new File([await asset(name)],name,{type:'image/png'})))
-    await batch(files,'grid')
+    const files=await Promise.all(['side-a.jpg','side-b.jpg'].map(async name=>new File([await asset(name)],name,{type:'image/jpeg'})))
+    await batch(files,'batch')
     break
    }
    case 'front':pick(0);break

@@ -211,6 +211,9 @@ export function estimate(m,im){
  if(!x)return null
  const y=regress(m,x)
  if(!y.every(Number.isFinite))return null
+ // The public estimator also predicts the source rig preset. Remove this
+ // scalar before indexing the editable surface field.
+ const styleMix=m.styleIndex===m.keys.length?y.splice(m.styleIndex,1)[0]:undefined
  const nk=m.keys.length,values={},coeff=[]
  let clipped=0
  for(let i=0;i<nk;i++){
@@ -223,7 +226,7 @@ export function estimate(m,im){
    values[k]=min(h,max(-h,values[k]))
  }
  for(let i=nk;i<y.length;i+=3)coeff.push(y.slice(i,i+3).map(x=>min(3,max(-3,x))))
- const data={values,warp:{coeff,nodes:m.nodes,radius:m.radius},overflow:sqrt(clipped/nk)}
+ const data={values,styleMix,warp:{coeff,nodes:m.nodes,radius:m.radius},overflow:sqrt(clipped/nk)}
  calculated.set(im,{map:m,data})
  return data
 }

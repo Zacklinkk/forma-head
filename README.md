@@ -1,41 +1,57 @@
 # 相形 Forma
 
-**从一张照片生成可编辑的 3D 头部模型。在浏览器里捏脸、试发型，也能看到皮肤下面的结构。**
+**从一张照片生成可编辑的 3D 头部模型。** 在浏览器里调整五官、梳理发型、查看解剖分层，最后让角色转头、微笑和说话。
 
-**[下载三维试用页](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma.html)**　·　[横版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Director.mp4)　·　[竖版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Portrait.mp4)　·　[视频章节与字幕](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1)
+**[下载单文件编辑器 · 约 80 MB](https://github.com/Zacklinkk/forma-head/releases/download/v7.8.0/Forma.html)**　·　[下载仓库 ZIP](https://github.com/Zacklinkk/forma-head/archive/refs/heads/main.zip)　·　[横版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Director.mp4)　·　[竖版演示](https://github.com/Zacklinkk/forma-head/releases/download/v7.7.1/Forma-Portrait.mp4)
 
-[![相形 Forma 7.6 的精修头部模型，保留发丝、眼镜和皮肤纹理的三个视角](docs/portrait.png)](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1)
+[![相形 Forma 的精修头部模型，保留发丝、眼镜和皮肤纹理的三个视角](docs/portrait.png)](https://github.com/Zacklinkk/forma-head/releases/tag/v7.8.0)
 
-*「精修」预设 · 从左至右为 36° 斜侧、正面和 90° 侧面。三个视角均由同一个三维模型在浏览器中渲染。*
+*同一位精修角色的 36° 斜侧、正面和 90° 侧面。展示图与影片中的角色来自 7.6 制作版。下方的拟合截图来自可下载的 7.8 公开版。*
 
-[照片怎么变成模型](#从照片到参数) · [试用版玩法](#先动手) · [建模与贴图](#几何贴图与光照) · [实测结果](#单张照片能还原多少) · [素材与许可](#素材与许可)
+[开始捏脸](#先动手) · [给 Agent 的提示词](#让-ai-助手打开编辑器) · [照片拟合原理](#从照片到参数) · [建模与贴图](#几何贴图与光照) · [实测与局限](#单张照片能还原多少) · [素材与许可](#素材与许可)
 
-## 让 AI 助手打开试用版
+## 先动手
 
-把下面四行一起复制给能操作你电脑的 Agent。点代码框右上角的复制按钮即可。
+用新版桌面 Chrome 或 Edge 打开。需要 WebGL 2 和 WebAssembly SIMD，推荐开启硬件加速。**编辑和照片拟合可以断网运行，无需安装开发环境、注册账号或配置 API 密钥。**
+
+| 你拿到的文件 | 怎么打开 |
+| --- | --- |
+| [单文件版](https://github.com/Zacklinkk/forma-head/releases/download/v7.8.0/Forma.html) | 下载后双击 `Forma.html`。这一份已经内嵌模型、识别程序和语音。 |
+| Git 克隆或 [Code → Download ZIP](https://github.com/Zacklinkk/forma-head/archive/refs/heads/main.zip) | ZIP 先完整解压。双击项目根目录的 `Forma.html`，保留旁边的 `kit/` 文件夹。两种发行方式运行同一套编辑器。 |
+
+1. **先试一张图。** 首屏点「试用三维渲染示例」，左边出现识别标记，右边生成可旋转的头像。拖动标记可微调眼角、唇缘和耳位。点「加入示例的左右斜侧照」试试多视角拟合。
+2. **换成自己的照片。** 点「清空」再「选择正面照」。尽量拍全下巴、头顶与双耳。可补充约 25° 到 60° 的斜侧照，或在「多张照片或转头短视频」导入一段 3 到 5 秒的转头视频。照片在本机处理。
+3. **把结果变成你的角色。** 点「应用模型」，打开「塑形 → 轮廓」，调整「颊部转折」。在「解剖」看肌肉和骨骼，在「发型」试梳发，在「语音」播放示范台词。想从底模开始，可以直接关闭照片窗口。再次进入用「塑形 → 常用 → 照片捏脸」。
+4. **保存成果。** 点「保存参数」留一份可继续修改的 JSON。用「导出 → 导出三维快照」生成静态 GLB。
+
+![7.8 公开编辑器断网实测，左侧为内置示例和检测点，右侧为单图拟合结果](docs/studio-fit.png)
+
+*两侧分别是输入图与拟合结果。内置示例由同一组三维参数渲染，点击后实际运行检测和拟合。眼睑、唇线和下巴仍能看到差异。*
+
+> **看过片尾教程？** [7.7.1 视频](https://github.com/Zacklinkk/forma-head/releases/tag/v7.7.1) 最后一段录制时，公开入口还是六项滑杆的几何实验。7.8 起根目录直接打开照片捏脸。旧版可在 [Face Lab](examples/Face-Lab-Standalone.html) 单独使用。
+
+## 让 AI 助手打开编辑器
+
+把下面这段发给能操作你电脑的 Agent，也可以[下载纯文本](https://github.com/Zacklinkk/forma-head/releases/download/v7.8.0/Agent.txt)。
 
 ```text
-请把这个仓库克隆到本机新文件夹
-https://github.com/Zacklinkk/forma-head
-用浏览器打开根目录的 Forma.html，
-带我试调「颊部转折」。
+请把 https://github.com/Zacklinkk/forma-head 克隆到本机新文件夹，保留 kit 目录。
+用支持 WebGL 2 的浏览器打开根目录的 Forma.html。
+在「照片捏脸」里点「试用三维渲染示例」，等拟合完成后点「应用模型」。
+带我试调「塑形 → 轮廓 → 颊部转折」，再告诉我怎样导入自己的正面照并导出 GLB。我的照片只在本机处理。
 ```
 
-**自己打开也很简单。** 在 GitHub 搜索 `Zacklinkk/forma-head`，进入同名项目，点绿色 **Code → Download ZIP**。[直接下载仓库 ZIP](https://github.com/Zacklinkk/forma-head/archive/refs/heads/main.zip) 也可以。解压后双击最外层的 **`Forma.html`**。请用支持 WebGL 2 的浏览器打开，看到头模和六个滑杆就可以动手了。无需安装 Node.js、Blender 或启动服务器。
+自己用 Git 也可以。克隆后打开 `forma-head/Forma.html`。
 
-> **能试用哪些功能？** 网页内置公开的中性头模，支持六项脸侧调节、旋转、线框、截面对比和 OBJ 导出，可断网使用。视频前半段展示完整制作版，**从 01:49 开始演示公开试用版的获取和操作**。制作版的照片拟合、发型、语音与解剖分层需要单独的模型、标定表和素材，仓库未附这些数据。
-
-## 7.7.1 更新
-
-- **照片和视频**　从[转头视频](src/photo/video-views.js)中选取不同角度的帧。用[多视角联合拟合](src/lib/aniso-multiview.js)和[侧面轮廓](src/lib/profile-tangent-solver.js)约束面部深度，按[可见轮廓](src/photo/visible-rims.js)核对脸侧与耳轮。
-- **精修与动态**　[局部拖动](src/lib/nullspace-drag.js)与[网格修正](src/lib/triangle-care.js)减少相邻区域的异常形变。讲解角色的[目光与头部转动](src/lib/look-turn.js)共用动作时间轴，发音时[两侧嘴角](src/lib/talk-contact.js)也跟随。
-- **公开试用版**　[`Forma.html`](Forma.html) 已包含几何示例需要的网格和代码。开发者可以单独运行 `node tests/public.mjs`，检查示例与源码是否一致，并测试转头、手动动作和三角面修正。
+```sh
+git clone --depth 1 https://github.com/Zacklinkk/forma-head.git
+```
 
 ## 可以用来做什么
 
 相形把照片里的眉眼、鼻唇和轮廓转成一组造型参数。自动拟合完成后，仍然可以拖动鼻尖、调整眉尾，或把下颌角往后移一点。换个角度，切到肌肉或骨骼层，就能观察同一次调整如何影响相邻结构。
 
-| 用途 | 完整制作版的使用示例 |
+| 用途 | 操作示例 |
 | --- | --- |
 | 照片建模 | 导入近正面照，检查内外眼角、鼻翼和唇缘。补一张同表情的实拍侧照，校正鼻尖前突、下巴和后脑。 |
 | 角色捏脸 | 从同一个底模派生几个角色。分开调嘴宽、上下唇厚度与前突，拖动眉尾，给同一张脸试寸头、油头侧分、高马尾等 19 款发型，再让角色眨眼、说话、转头。 |
@@ -46,43 +62,12 @@ https://github.com/Zacklinkk/forma-head
 
 ## 从照片到参数
 
-![完整制作版对一张合成正面图进行关键点检测，右侧显示同一拟合结果的 45° 视图](docs/photo-fit.png)
-
-*左侧输入来自下方小实验的公开底模，只有一张正面渲染图。右侧是完整制作版拟合出的模型，已转到 45°。左图的橙色估计线低于白模的颅顶，眉毛和短发也由模型补出。这些地方值得手动复核。*
-
-1. **从三维数据反求参数。** 训练时，对每个参考面反复调节底模，使表面尽量贴合。把求得的参数与对应的照片或渲染图配对，让预测器学习从图像估计参数。7.6 的训练集包含 94 人、2,031 张图像。
+1. **用已知形状训练。** 7.8 的公开预测器由 Forma 自己的头模生成训练样本。随机改变面部参数、表情、发型、镜头与光照，渲染出有已知答案的图片，并训练从图像特征到造型参数的映射。[生成样本](engine/open/generate.mjs) · [训练代码和复现实验](engine/open/README.md)
 2. **在浏览器里读照片。** MediaPipe 检出 478 个面部关键点。形状预测分支取其中 468 个，结合局部亮度、对比度和边缘方向。头发、可见皮肤和遮挡分开处理，减少把蓬松发型算进颅顶的情况。
 3. **把三维模型投回原图。** 预测器给出 113 个形状控制量和一组局部三维位移。对齐相机后，比较眼角、唇缘和外轮廓，再检查眉弓、颧部、面颊和下颌从正面转向侧面的弧度。一个投影点可以对应多种深度，真实侧照能提供额外约束。由同一张照片生成的侧视图只作低权重参考。
 4. **人工校正。** 在「照片捏脸」中拖动标记，检查遮挡，切换正面、斜侧和侧面。点击「应用模型」继续精修。照片检测与求形在浏览器本地执行。
 
 **检查眼睛时，先把形状和外观分开。** 眼睑阴影、睫毛和镜框都可能改变图像中的深色边缘。即使外轮廓重合，眼睛的开合和眼眶深度也可能有偏差。建议先关掉表情，核对内外眼角和上下眼睑，再检查肤纹和光照。
-
-## 先动手
-
-**正面差不多宽的两张脸，为什么转到 45° 后看起来很不一样？**
-
-双击仓库根目录中的 `Forma.html`。从「正面」切到「45°」，用同一个头模试两次调整。
-
-1. 向右拉动「颊部转折」。观察右侧俯视图，绿色截线相对灰色初始线向后退了多少？点「查看初始」来回比较。
-2. 点「还原」，再向右拉动「下颌角外展」。切到「侧面」，打开「线框」，检查哪些区域跟着变了。
-3. 点击「导出 OBJ」，浏览器会下载 `Forma-Head.obj`。可以把它导入 Blender 继续观察。
-
-![脸侧转折实验的三维头模、形状滑杆与实时横截面](docs/face-lab.png)
-
-<details>
-<summary>从源码重新生成试用页，或检查发型配置</summary>
-
-[示例构建脚本](examples/face-lab.mjs) 使用公开的 MakeHuman 中性头模和编辑器里的 [`planes()`](src/lib/facial-planes.js)。构建只需 Node.js 22。保存 [`base.obj` 原始文件](https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj)，在仓库根目录运行以下命令。
-
-```sh
-node examples/face-lab.mjs ./base.obj
-```
-
-输出为 `qa/face-lab.html`，可以与根目录 `Forma.html` 对照。修改示例后，将输出复制到根目录并改名为 `Forma.html`，再运行 `node tests/public.mjs`。
-
-也可以直接运行 `node engine/salon.mjs check`。它会校验 **19 款发型、53 个共用控制项**，将预设清单写入 `qa/v76/salon.json`。两项示例都不需要安装 npm 依赖。
-
-</details>
 
 ## 几何、贴图与光照
 
@@ -92,7 +77,7 @@ node examples/face-lab.mjs ./base.obj
 
 *隐藏发型和眼镜后，观察同一「精修」模型的四种视图。从左到右是白模、肌肉、骨骼与软骨、表面位移。热图中，暖色表示相对初始形状移动得更多。内部结构来自配准后的通用图谱。*
 
-完整制作版的皮肤网格有 **125,234 个顶点、249,856 个三角面**。同一张脸上有些细节由网格决定，有些来自贴图，还有些在每一帧绘制时计算。
+编辑器的皮肤网格有 **125,234 个顶点、249,856 个三角面**。同一张脸上有些细节由网格决定，有些来自贴图，还有些在每一帧绘制时计算。
 
 | 看到的效果 | 实现方式 | 可以读的代码 |
 | --- | --- | --- |
@@ -107,7 +92,7 @@ node examples/face-lab.mjs ./base.obj
 
 ## 保存与导出
 
-完整制作版提供三种网页导出格式。
+编辑器有三种主要导出格式。
 
 | 格式 | 适合做什么 | 保留的内容 |
 | --- | --- | --- |
@@ -119,6 +104,11 @@ node examples/face-lab.mjs ./base.obj
 
 ## 单张照片能还原多少
 
+**7.8 公开版**　1,000 张合成图用于训练，另有 152 张合成图用于对照。113 个形状参数的均方根误差从固定平均脸的 0.236 降到 0.198，15 个主要参数从 0.343 降到 0.256。局部曲面偏移没有改善，约为 0.401。这里比较的是合成图的参数误差，不能换算成真人毫米精度。单张照片看不到的后脑、眼眶深度和皮下结构仍依赖先验。[查看分项和局限](engine/open/README.md)
+
+<details>
+<summary>7.6 制作版历史评测，使用另一套预测器</summary>
+
 下表摘自 7.6 的历史测试。每人取一张近正面图，配准后在中央面部采样，计算预测表面到三维参照面的平均最近距离。**同一行内越小越好。**
 
 | 测试输入 | 7.5 单图 | 7.6 单图 | 直接拟合三维参照 |
@@ -128,16 +118,39 @@ node examples/face-lab.mjs ./base.obj
 
 最右列在拟合时直接读取三维参照，其余两列仅输入单张图片。7.6 采用默认的联合拟合。主指标不覆盖眼裂、口缝、耳朵、头发或后脑，也不衡量人物辨识度。原始数据与历史预测文件未随仓库分发。[查看核验方法](tests/learn/verify76.py)
 
+</details>
+
 ## 开发入口
+
+日常使用直接打开 HTML。修改代码请用 Node.js 22 和 npm。
+
+```sh
+npm ci
+npm test
+npm run build
+npm run offline
+```
+
+`build` 重建根目录页面，`offline` 生成含全部资源的 `deliver/Forma.html`。发布版无需重新训练。运行 `npx playwright install chromium` 和 `npm run test:browser` 可在断网浏览器中检查照片拟合、分层切换、语音及导出。也可设置 `CHROME` 指向已安装的 Chromium。
+
+- **公开构建**　[页面打包](engine/public.mjs) · [资源清单和校验值](kit/manifest.json) · [离线测试](tests/browser-public.mjs) · [训练及样例生成](engine/open/README.md)
 
 - **照片拟合**　[检测](src/photo/detect.js) → [预测](src/photo/estimate.js) → [联合求解](src/photo/solver.js) → [头部轮廓](src/photo/head-fit.js)
 - **交互与显示**　[编辑器](src/app.js) · [三维场景](src/stage.js) · [表情与动作](src/motion.js) · [毛发](src/hair.js)
 - **离线制作**　[几何依赖](engine/requirements-geometry.txt) · [Blender 入口](engine/blend) · [网页构建清单](build.mjs) · [视觉模型清单](engine/vision.mjs)
 
-完整制作版源码的自动造型先验可从 `model.styleWeights` 读取自备标定表，缺少该表时保留手动选择。完整网页构建还需要 `src/assets/`、生成的标定模块、`build/` 下的网格、贴图与拟合算子，以及 `source/` 下的视觉模型等输入。仅安装 npm 依赖无法补齐这些文件。
+历史研究脚本 `npm run research`、Blender 场景制作和 7.6 评测需要另备相应源数据。公开网页和以上四条开发命令只用仓库已附的运行资源及 npm 依赖。
+
+<details>
+<summary>重建旧版六项几何实验</summary>
+
+用 Node.js 22 和 [MakeHuman hm08 的原始 base.obj](https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj) 运行 `node examples/face-lab.mjs ./base.obj`。输出 `qa/face-lab.html` 对应 `examples/Face-Lab-Standalone.html`。
+
+</details>
 
 ## 素材与许可
 
 - 自研源码采用 [MIT 许可](LICENSE)。示例底模、图谱、研究数据和第三方依赖分别遵循其原许可，详见[来源与署名](docs/credits.md)。
-- 研究版使用过带非商业条件的 [Multiface](https://github.com/facebookresearch/multiface/blob/main/LICENSE) 数据。商业游戏制作请使用具有相应用途授权的模型、素材和肖像，另行核对输出涉及的权利。
+- 公开版随附运行所需的头模、材质、图谱、标定表、检测模型、语音和合成训练的预测器。原始肖像、个人预设、外部扫描和旧回归权重未随包提供。
+- 历史研究版使用过带非商业条件的 [Multiface](https://github.com/facebookresearch/multiface/blob/main/LICENSE) 数据。商业游戏制作请使用具有相应用途授权的模型、素材和肖像，另行核对输出涉及的权利。
 - 请使用有权处理的照片。分享含肤纹的 JSON、模型或截图前，请确认当事人同意相应的用途和公开范围。

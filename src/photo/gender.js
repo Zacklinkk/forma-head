@@ -10,22 +10,24 @@ export function estimatePhotoGender(model, im, proposal = null) {
     return {isFemale: false, feminineProb: 0.35, targetFeminine: 0, confidence: 0, neutralClay: true}
   }
 
-  // Optional style calibration belongs to the caller. Keep the chosen base
-  // when there is no table of [control, mean, stddev, signed weight] rows.
-  const weights = model.styleWeights
-  if (!Array.isArray(weights) || !weights.length) return null
   const q = proposal || estimate(model.regression, im)
   if (!q?.values) return null
-
-  let acc = 0, wSum = 0
-  for (const [key, mid, sd, wt] of weights) {
-    if (!(sd > 0) || ![mid,sd,wt].every(Number.isFinite)) return null
-    const z = clamp(((q.values[key] ?? mid) - mid) / sd, -2.6, 2.6)
-    acc += wt * z
-    wSum += Math.abs(wt)
+  let boneLogit
+  if (Number.isFinite(q.styleMix)) {
+    // Regressed from the slider used to render the two synthetic bases.
+    boneLogit = .72 + 5.1 * (clamp(q.styleMix) - .50)
+  } else {
+    const weights = model.styleWeights
+    if (!Array.isArray(weights) || !weights.length) return null
+    let acc = 0, wSum = 0
+    for (const [key, mid, sd, wt] of weights) {
+      if (!(sd > 0) || ![mid,sd,wt].every(Number.isFinite)) return null
+      acc += wt * clamp(((q.values[key] ?? mid) - mid) / sd, -2.6, 2.6)
+      wSum += Math.abs(wt)
+    }
+    if (!wSum) return null
+    boneLogit = (acc / wSum) * 2.95
   }
-  if (!wSum) return null
-  const boneLogit = (acc / wSum) * 2.95
 
   let beardLogit = 0
   if (im.plane && im.parts) {

@@ -1,0 +1,4 @@
+kit/*.js -text -diff linguist-generated=true
+Forma.html -text -diff linguist-generated=true
+examples/Face-Lab-Standalone.html -text -diff linguist-generated=true
+src/assets/voice.mjs -text -diff linguist-generated=true

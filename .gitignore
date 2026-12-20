@@ -102,3 +102,27 @@ __pycache__/
 !/docs/photo-fit.png
 !/docs/face-lab.png
 !/docs/portrait.png
+
+# Browser-ready editor inputs. Only the reviewed/generated subset is public.
+!/src/icons.js
+!/src/lib/scalp.js
+!/src/lib/section-data.js
+!/src/lib/landmarks.js
+!/src/lib/handle-data.js
+!/src/lib/fringe-chart.js
+!/src/lib/artist.js
+!/src/lib/camera-response.json
+!/src/lib/cranial-prior.json
+!/src/lib/groom-detail.json
+!/src/lib/groom-sensitivity.json
+!/src/lib/groom-shapes.json
+!/src/lib/head-bare.json
+!/src/lib/head-cameras.json
+!/src/lib/salon-icons.json
+!/src/assets/
+/src/assets/*
+!/src/assets/*.LICENSE.txt
+!/src/assets/demos.json
+!/src/assets/voice.mjs
+!/src/assets/NOTICE.txt
+!/docs/studio-fit.png

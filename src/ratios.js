@@ -34,15 +34,14 @@ export function valuesFor(rig,ipd){
   const {pairs,id,axis=0}=item
   const calc=p=>pairs.reduce((a,[x,y])=>a+Math.abs(map(p,x)[axis]-map(p,y)[axis]),0)/pairs.length
   const initial=calc(rig.rest),live=calc(rig.shape)
-  const current=(M.loaded[id]+live-initial)*63.24/(ipd||63.24)
-  ret.push({ref:M.reference[id]*100/64,now:current*100/64,actual:live,initial})
+  const current=live*63.24/(ipd||63.24)
+  ret.push({ref:initial*100/64,now:current*100/64,actual:live,initial})
  }
  return ret
 }
 export function ratioTable(ui){
- const show=(v)=>v.toFixed(1)
- return '<div class="metrix"><div><span>以瞳距为 100</span><span>参考图</span><span>当前</span></div>'+
- ratios.map((d,j)=>'<button type="button" aria-label="比较'+d.name+'" data-act="metric:'+j+'" class="'+(ui.metric===j?'chosen':'')+'"><span>'+d.name+'</span><span>'+show(M.reference[d.id]*100/64)+'</span><span id="measure'+j+'">'+show(M.loaded[d.id]*100/64)+'</span></button>').join('')+'</div>'
+ return '<div class="metrix"><div><span>以瞳距为 100</span><span>中性底模</span><span>当前</span></div>'+
+ ratios.map((d,j)=>'<button type="button" aria-label="比较'+d.name+'" data-act="metric:'+j+'" class="'+(ui.metric===j?'chosen':'')+'"><span>'+d.name+'</span><span id="rest'+j+'">—</span><span id="measure'+j+'">—</span></button>').join('')+'</div>'
 }
 export function makeTraces(s,ui,state){
  const canvas=document.querySelector('#traces')
@@ -59,6 +58,8 @@ export function makeTraces(s,ui,state){
     s.metrics=valuesFor(rig,ipd);last=s.revision
    }
    for(let [i,k] of s.metrics.entries()){
+    const cell=document.getElementById('rest'+i)
+    if(cell && cell.textContent!==k.ref.toFixed(1))cell.textContent=k.ref.toFixed(1)
     let node=document.getElementById('measure'+i)
     let value=k.now.toFixed(1)
     if(node&&node.textContent!==value)node.textContent=value
@@ -73,7 +74,8 @@ export function makeTraces(s,ui,state){
    const eyes=s.eyes.eyes.map(o=>screen(o.position.clone().add(V().set(0,0,o.scale.z))))
    let cx=(eyes[0][0]+eyes[1][0])/2,cy=(eyes[0][1]+eyes[1][1])/2
    let ax=(eyes[1][0]-eyes[0][0])/64,ay=(eyes[1][1]-eyes[0][1])/64
-   const ref=k=>{let [x,y]=M.ref[k];return [cx+x*ax-y*ay,cy+y*ax+x*ay]}
+   const y0=project(V())[1]
+   const ref=k=>{const [x,h]=project(attach(rig.rest,k)),y=h-y0;return [cx+x*ax-y*ay,cy+y*ax+x*ay]}
    const plot=(fn,ids,color,width,dash=[])=>{
     g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath()
     for(let [i,k]of ids.entries()){let p=fn(k);if(i===0)g.moveTo(...p);else g.lineTo(...p)}
@@ -105,7 +107,7 @@ export function makeTraces(s,ui,state){
     if(!j)label=cur.name+'  '+s.metrics[ui.metric].now.toFixed(1)
    }
    const y=(h<510?66:92)
-   const txt=label+'  ·  参考 '+s.metrics[ui.metric].ref.toFixed(1)
+   const txt=label+'  ·  中性 '+s.metrics[ui.metric].ref.toFixed(1)
    g.font='600 '+(s.width<500?12:14)+'px "Noto Sans CJK SC","Microsoft YaHei",sans-serif'
    g.textBaseline='middle';g.textAlign='center'
    let box=g.measureText(txt).width+32

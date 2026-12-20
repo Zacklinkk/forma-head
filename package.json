@@ -2,7 +2,7 @@
   "name": "forma-face",
   "type": "module",
   "private": true,
-  "version": "7.7.1",
+  "version": "7.8.0",
   "dependencies": {
     "three": "0.180.0",
     "lucide": "1.91.0",
@@ -14,10 +14,14 @@
     "playwright": "1.66.0-alpha-2026-12-10"
   },
   "scripts": {
-    "build": "node build.mjs --artist",
-    "offline": "node engine/pack-pages.mjs",
+    "build": "node engine/public.mjs",
+    "offline": "node engine/public.mjs --single",
+    "test": "node tests/public.mjs && node tests/kit.mjs",
+    "test:browser": "node tests/browser-public.mjs",
+    "research": "node build.mjs --artist",
+    "research:offline": "node engine/pack-pages.mjs",
+    "test:research": "node tests/release.mjs deliver/Forma.html",
     "gallery": "node engine/gallery.mjs",
-    "test": "node tests/release.mjs deliver/Forma.html",
     "probe": "node build.mjs --artist && node engine/offline.mjs deliver/Forma-发束测量.html --probe",
     "salon": "node engine/salon.mjs",
     "edition": "node engine/edition76.mjs",

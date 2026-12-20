@@ -16,7 +16,7 @@ run('build.mjs','--artist')
 const versions=[['发型','--salon'],['单图','--quick'],['发束测量','--probe'],['','']]
 for(const [entry,option]of versions){
  const title=entry?'-'+entry:''
- const f=path.join(dest,'Forma-v7.7.1'+title+'.html')
+ const f=path.join(dest,'Forma-research'+title+'.html')
  const alias=path.join(dest,'Forma'+title+'.html')
  run('engine/offline.mjs',f+'.new',option)
  fs.renameSync(f+'.new',f)
