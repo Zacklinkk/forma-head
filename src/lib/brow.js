@@ -50,12 +50,13 @@ export function browData(chart){
  function update(r,c){
   attach(r)
   let ix=0,k=0
-  let side0=0,curve,thick,density,fine
+  let side0=0,curve,thick,density,fine,light
   for(let h of strands){
    const {u,v,side,depth,tail,flow,len,rise,frizz,soft,ink,curl,seed}=h
    if(side!==side0){
     side0=side;curve=buildCurve(c,side)
     thick=sideValue(c,'browThick',side);density=sideValue(c,'browDensity',side);fine=sideValue(c,'browTailFine',side)
+    light=clamp(sideValue(c,'browLight',side),-1,1)
     const [x,y,U,D]=curve.knots,index=side>0?1:0
     for(let i=0;i<6;i++){
       read(x[i],y[i],side,0);read(x[i],y[i]+U[i],side,3);read(x[i],y[i]-D[i],side,6)
@@ -85,7 +86,10 @@ export function browData(chart){
    const fade=smooth(-.07,.126,u)*(1.-(.64+.19*fine)*smooth(.72,1.02,u))*(1.-.61*smooth(.52,1.09,Math.abs(depth)))
    const local=density+.84*mid[5]
    const on=smooth(ink-.11,ink+.07,.747+local*.46)*smooth(-1.,-.68,local)
-   const a=fade*on*(.58+.25*soft)
+   // Preserve per-hair variation. The same pigment coordinate is used
+   // by the browser shader and by the GLB vertex-colour exporter.
+   const tone=light>=0?soft+1.35*light:soft+(.36+soft*.56)*light
+   const a=fade*on*(.58+.25*soft)*(1-.22*Math.max(0,light))
    const radius=h.w*(.725+.18*thick)*(.73+.28*fade)*(1.-.25*softenTip)*Math.min(1,on*6)
    const inv=1/Math.max(1,Math.hypot(dx,dy))
    for(let j=0;j<=steps;j++){
@@ -96,7 +100,7 @@ export function browData(chart){
     const Z=pts[2]*z*z+pts[5]*s+pts[8]*f*f+offset
     let rad=radius*(1.-.93*f**1.79),rx=-dy*inv*rad*side,ry=dx*inv*rad
     P[ix++]=X-rx;P[ix++]=Y-ry;P[ix++]=Z;P[ix++]=X+rx;P[ix++]=Y+ry;P[ix++]=Z
-    uv[k++]=soft;uv[k++]=a*(1.-.52*f*f);uv[k++]=soft;uv[k++]=a*(1.-.52*f*f)
+    uv[k++]=tone;uv[k++]=a*(1.-.52*f*f);uv[k++]=tone;uv[k++]=a*(1.-.52*f*f)
    }
   }
   return P

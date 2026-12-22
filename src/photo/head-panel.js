@@ -44,12 +44,23 @@ export function headPanel(root,h,p,opt){
  const verified=skin.filter(q=>q.verified).length
  curve.dataset.corrected=verified
  curve.dataset.hairPrior=pr?.hairWeight||0
+ curve.dataset.hairSectors=pr?.sections||0
+ curve.dataset.hairlineSectors=pr?.inner||0
  curve.dataset.vault=pr?.state||''
  let hint=''
  if(pr){
    const n=pr.spans.filter(Number.isFinite).length
    hint='结合 '+n+' 组可见比例'+(pr.ear.lateral!=null?'和双耳边缘':'')+'，弱约束被遮挡的部分。'
-   if(pr.hairWeight)hint+='发型接近「'+hairStyles[pr.style][0]+'」，从 '+pr.sections+' 段外缘扣除估计发量。'
+   if(pr.hairWeight){
+     hint+='照片里的头发接近「'+hairStyles[pr.style][0]+'」。'
+     if(pr.current){
+       const inner=pr.inner?'和 '+pr.inner+' 组可见发际线':''
+       hint+='用 '+pr.sections+' 组左右对称的头发外缘'+inner+'，区分头形和蓬松度的影响。'
+       if(!pr.inner)hint+='缺少可靠的发际线，建议复核橙线。'
+     }else hint+='已参考 '+pr.sections+' 组外缘与预设发型的差异。'
+   }else if(pr.state==='covered'){
+     hint+='这次拟合没有用头发的外缘推算头形。'
+   }
    if(pr.state==='sparse')hint+='稀疏发际仍会影响头皮高度。'
  }
  if(verified)hint+='已用邻近肤色与背景对比复核 '+verified+' 处外缘。'
@@ -61,7 +72,7 @@ export function headPanel(root,h,p,opt){
    t.crop>3?'画面截断了部分头形，超出画框的部分不参与测量。':
    pr?.state==='bare'&&verified>=3?'头皮可见。已结合相邻方向的肤色变化修正分区。':
    pr?.state==='sparse'?'发际稀疏，头顶高度可信度较低。可拖动橙点校正。':
-   pr?.hairWeight?'头顶被遮挡。橙线已扣除估计发量，可关闭发型参考对比。':
+   pr?.hairWeight?'头顶被遮挡。橙线是参考发型后的头皮估计，可关闭发型参考对比。':
    topHidden>.55*top.length?'头顶大部分被头发遮住。橙色虚线是头皮估计，可拖动校正。':
    t.obstacle>6?'有配饰或其他遮挡。已排除遮挡边缘，橙点可拖动校正。':
    !skin.length?'没有可靠的外露皮肤边缘。按底模推估，可拖动橙点校正。':

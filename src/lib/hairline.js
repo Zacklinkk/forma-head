@@ -107,3 +107,15 @@ export function moveEdges(data,skin,c,delta,inspect=null){
  // section of data. Refit it only where it nears a moved edge.
  for(let k=0;k<head.cap;k++)if(k%26<8)shift(k,1,0,0)
 }
+
+// A tied cut has only temple roots in its original face-frame group.
+// When the stylist cuts a fringe, redistribute that subset on the dermal
+// surface above the forehead. Record the triangle for each moving root.
+export function placeForelock(skin,pins,first,root,X,level){
+ if(!skin.conn||!skin.rest)return
+ const a=clamp(X/53,-.81,.81),b=clamp(.838+level/95-.18*a*a,.57,1.17)
+ const q=new Float64Array(6)
+ if(!atlas(skin).sample(a,b,1,skin.shape,q))return
+ pins?.change(first,skin.conn,q[3],q[4],q[5])
+ for(let k=0;k<3;k++)root[k]=q[k]
+}

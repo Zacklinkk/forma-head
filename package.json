@@ -2,12 +2,13 @@
   "name": "forma-face",
   "type": "module",
   "private": true,
-  "version": "7.8.0",
+  "version": "7.9.0",
   "dependencies": {
-    "three": "0.180.0",
-    "lucide": "1.91.0",
+    "@litertjs/core": "2.6.0",
+    "@mediapipe/tasks-vision": "0.10.32",
     "esbuild": "0.25.10",
-    "@mediapipe/tasks-vision": "0.10.32"
+    "lucide": "1.91.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@playwright/cli": "0.1.26",
@@ -16,7 +17,10 @@
   "scripts": {
     "build": "node engine/public.mjs",
     "offline": "node engine/public.mjs --single",
-    "test": "node tests/public.mjs && node tests/kit.mjs",
+    "test": "node tests/public.mjs && node tests/kit.mjs && node tests/gnm.mjs && node tests/gnm-depth.mjs && node tests/salon-profile.mjs && node tests/salon-clues.mjs && node tests/salon-response.mjs && node tests/ear-locks.mjs && node tests/fringe.mjs && node tests/loft.mjs",
+    "test:forelock": "node tests/forelock-ui.mjs",
+    "test:views": "node tests/live-turns.mjs",
+    "test:groom": "node tests/groom-public.mjs",
     "test:browser": "node tests/browser-public.mjs",
     "research": "node build.mjs --artist",
     "research:offline": "node engine/pack-pages.mjs",

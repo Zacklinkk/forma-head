@@ -1,11 +1,19 @@
-相形 Forma 7.8.0 · 浏览器编辑器
+相形 Forma 7.9.0 · 浏览器编辑器
 https://github.com/Zacklinkk/forma-head
 https://github.com/Zacklinkk/forma-head/blob/main/docs/credits.md
 
 原创程序采用 MIT 许可。第三方资源按各自条款提供。
 照片拟合由浏览器在本地运行。公开版的形状预测器使用 Forma 随机参数及渲染图重新训练，保留网格投影与三维拟合。未加入旧研究版回归权重、外部人员扫描、用户照片或个人参数文件。内置示例由 WebGL 渲染。部分参数是模型假设，未经临床验证。
+发型校对使用按项目头模生成的九张 AI 三视图缩略图和二维轮廓。照片演示另存每张设计稿的正面一格，按普通照片在浏览器内重新拟合。侧面、背面与发型标注不传入照片拟合。
 公开头部尺寸先验由 NIOSH Respirator Users 人体测量资料计算汇总统计。MakeHuman hm08 原作者包括 Data Collection AB、Joel Palmius 及 Jonas Hauquier。
-相机与标志点处理借鉴 Google GNM Prediction，相关许可附后。
+相机与标志点处理参考 Google GNM Prediction。包含以下由 Google 发布的组件，Apache License 2.0，许可文本附后。
+Google GNM Head v4.0 · 选出 663 个外部观测点，坐标改为毫米，截取 48 个形状与 28 个表情方向并量化。另裁剪 5,023 顶点和 9,728 个三角面的中性外脸参考，形状方向按 8 位量化。没有完整网格或贴图。
+https://huggingface.co/google/gnm-v4/tree/e79c193317f634d9d608118cd15035fe7ed69a03
+Google GLR-Small v4.0 · 无损压缩的 TFLite FP32 权重。使用外部点与其不确定度，忽略舌部输出。
+https://huggingface.co/google/glr-v4/tree/e7139c988ea7c1c6f0fc481fc0a5d7198f0f217a
+LiteRT.js @litertjs/core v2.6.0 · 在浏览器 Worker 中使用兼容版 WebAssembly 及打包后的 JavaScript。
+https://github.com/google-ai-edge/LiteRT
+https://github.com/google/GNM
 
 皮肤模型来自 MakeHuman CC0 核心数据、经项目 AI 合成人像参考衍生和 UV 烘焙的外观材质及自建的映射与修正。
 https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482

@@ -1,4 +1,10 @@
-import {detect as readImage} from './photo/detect.js'
+import {refineHairWithSideViews} from './photo/match-hair.js'
+import {suggestProfile} from './photo/profile.js'
+import {footprint}from './photo/silhouette.js'
+import {orientation}from './photo/hair-direction.js'
+import {imagePlane,readBrow,readAppearance}from './photo/read.js'
+import {readGLR} from './photo/glr.js'
+import {detect as readImage,segment} from './photo/detect.js'
 import {measurements as measure} from './photo/estimate.js'
 import {mount as mountProbe}from './probe/probe.js'
 import {safeShape} from './limits.js'
@@ -20,6 +26,7 @@ import {snapshot,outputModel,download} from './export.js'
 import {helpBody} from './guide.js'
 import {validComb}from './lib/comb.js'
 import {chooseLift}from './lib/lift-sheet.js'
+import {hairTurns,samplePortrait}from './lib/hair-turns.js'
 import {liftFor,salonLink}from './lib/groom-levels.js'
 import {lockKeys}from './lib/locks.js'
 import {flowKeys}from './lib/hair-flow.js'
@@ -238,8 +245,15 @@ function camera(){
 function zoom(k){
  let c=stage.cam;c.zoom=clamp(c.zoom*k,.6,3.6);stage.changed=true
 }
+// A chest-length wave needs more space below the shoulders. Preserve
+// manual zoom and pan when switching haircuts.
+function hemView(values){
+ const t=values.cutStyle===3?clamp(((values.hairLength||0)-.34)/.32):0
+ return {zoom:1-.096*t,panY:-61*t}
+}
 function front(){
- Object.assign(stage.cam,{yaw:0,pitch:0,zoom:1,panX:0,panY:0});stage.changed=true;camera()
+ const hem=state.flags.hair&&ui.mode===0?hemView(state.values):{zoom:1,panY:0}
+ Object.assign(stage.cam,{yaw:0,pitch:0,panX:0,...hem});stage.changed=true;camera()
 }
 // Frame free ends even if the artist lengthened the tail. Project
 // a regular sample of the current bent hair and keep it inside the two
@@ -506,8 +520,8 @@ async function press(btn,cmd){
  if(a==='notice'){download(new Blob([await asset('NOTICE.txt')],{type:'text/plain;charset=utf-8'}),'Forma-许可.txt');return}
  if(a==='closeHelp'){dialog.close();return}
  if(!ready)return
- if(a==='liftCompare'){
-   if(frameLock||dialog.open||state.values.cutStyle<2||!state.flags.hair)return
+ if(a==='liftCompare'||a==='checkTurns'){
+   if(frameLock||dialog.open||(a==='liftCompare'&&state.values.cutStyle<2)||!state.flags.hair)return
    const resume=speech.playing
    if(resume)speech.pause()
    frameLock=true
@@ -516,12 +530,18 @@ async function press(btn,cmd){
      if(stage.waitHair||stage.hair.kind!==state.values.cutStyle)await chooseHair(state.values.cutStyle)
      if(stage.hair.kind!==state.values.cutStyle)return
      setLayer()
-     selected=await chooseLift(dialog,stage,currentSettings(),state.brushes,state.combs,{...motion.lastA},ui.quickHair)
+     if(a==='checkTurns')selected=await hairTurns(dialog,stage,currentSettings(),state.brushes,state.combs,ui.quickHair,defaultControls)
+     else selected=await chooseLift(dialog,stage,currentSettings(),state.brushes,state.combs,{...motion.lastA},ui.quickHair)
    }finally{
      frameLock=false;stage.resize();markDirty();lastDraw=performance.now()
      if(resume&&!speech.playing)speech.start().catch(()=>{})
    }
-   if(selected)await press(null,'lift:'+selected)
+   if(a==='checkTurns'){
+     if(Number.isInteger(selected)){
+       if(ui.mode!==0)await setMode(0)
+       await press(null,'checkHair:'+selected)
+     }
+   }else if(selected)await press(null,'lift:'+selected)
    return
  }
  if(a==='fitPhoto'||a==='quickPhoto'){
@@ -645,11 +665,17 @@ async function press(btn,cmd){
    panel.querySelector('[data-act="cutGroup:'+i+'"]')?.focus({preventScroll:true})
  }else if(a==='groom'){
    if(!hairStyles[i])return
+   const prev=hemView(state.values),cam=stage.cam
+   const automatic=cam.panX===0&&cam.panY===prev.panY&&cam.zoom===prev.zoom
    if(ui.guides===5&&!(hairStyles[i][1].cutStyle>=4))ui.guides=1
    mutate(s=>{s.combs=[];s.flags.hair=true;for(let k of hairKeys)s.values[k]=hairStyles[i][1][k]??defaultControls[k]})
    if(ui.mode!==0)await setMode(0)
    await chooseHair(state.values.cutStyle)
    if(ui.measure)stage.probe?.look(i)
+   else if(automatic){
+     Object.assign(cam,hemView(state.values))
+     camera();stage.changed=true
+   }
  }else if(a==='strandMeasure'){
    ui.measure=!ui.measure
    if(ui.measure){ui.tool='orbit';if(ui.mode!==0)await setMode(0)}
@@ -802,7 +828,9 @@ async function init(){
      await chooseHair(state.values.cutStyle)
      state.flags.specs=false
      const kind=state.values.cutStyle||0
-     Object.assign(stage.cam,{yaw:kind>=4?-52:kind===3?-21:-15,pitch:0,zoom:kind===3?.99:kind>=4?1.02:1.13,panX:0,panY:kind>2?-18:-2})
+     const hem=hemView(state.values)
+     Object.assign(stage.cam,{yaw:kind>=4?-52:kind===3?-21:-15,pitch:0,
+       zoom:kind===3?.99*hem.zoom:kind>=4?1.02:1.13,panX:0,panY:kind===3?Math.min(-18,hem.panY):kind>=4?-18:-2})
      camera();refresh(true);markDirty()
    }
    if((globalThis.FORMA_PROBE&&!location.hash)||location.hash==='#hair'){
@@ -813,16 +841,21 @@ async function init(){
      document.title='相形 · Forma ｜ 发束测量'
    }
    $('#loading').hidden=true;timeZero=performance.now()/1000
-   if((globalThis.FORMA_QUICK&&!location.hash)||location.hash==='#photo'){
+   if((globalThis.FORMA_QUICK&&!location.hash)||location.hash==='#photo'||location.hash.startsWith('#sample=')){
     stage.bind(currentSettings(),state.brushes,state.combs);setLayer()
-    press(null,'fitPhoto').catch(e=>toast(e.message,4100))
+    let portrait=null
+    try{portrait=await samplePortrait(location.hash)}catch(e){toast(e.message,4100)}
+    press(portrait,portrait?'quickPhoto':'fitPhoto').catch(e=>toast(e.message,4100))
    }else render(performance.now(),true)
    if(__FORMA_CASES__&&globalThis.FORMA_TRIAL){
      const {casebook}=await import('../engine/mv/casebook.js')
      await casebook({...api,restore,refresh,press,tab,setMode,render,mutate},globalThis.FORMA_TRIAL)
    }
    window.formaReady=true
-   if(__FORMA_TEST__)window.calibrate={readImage,measure}
+   if(__FORMA_TEST__)window.calibrate={refineHairWithSideViews,suggestProfile,readImage,measure,readGLR,segment,readAppearance,imagePlane,footprint,orientation,brows:(image,im)=>[0,1].flatMap(k=>{
+     const b=readBrow(imagePlane({...im,image},null),k)
+     return [b.trust,b.center,b.density,...b.nodes.flatMap(p=>[p.x,p.y,p.up,p.down,p.density])]
+   })}
    if(__FORMA_TEST__)window.lab={stage,study,measures,demos,Motion,safeShape,hairStyles,hairKeys,lightKeys,shapeKeys,defaultControls,get:()=>state,ui,motion,speech,param,setMode,restore,refresh,render,markDirty,press,tab,part,frame:()=>last,lock:x=>frameLock=x}
    requestAnimationFrame(loop)
  }catch(e){

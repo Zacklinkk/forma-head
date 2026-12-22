@@ -22,7 +22,7 @@ export const groupMap=[
  'browPad browTurn malarTurn cheekTurn jawTurn earHollow ramusWidth ramusDepth jawTaper jawSlope malarSweep orbitTurn chinRound jawRound cheekX cheekY malarX templeY zygoma malar temple mandible jawDrop chin chinWidth chinOut jawArc lowerFace width masseter gonialShape lowerHeight midHeight cheekFill cheekLower jowl mentalPad maxilla chinOffset jawEdge ramus malarPad buccalPad',
  'smile squint eyeOpen jaw part wide round raise knit lipRaise',headKeys.join(' ')
 ].map(x=>x.split(' '))
-export const getRegion=k=>/^brow(K|Thick|Density|TailFine|Bend|Reach)/.test(k)?0:groupMap.findIndex(a=>a.includes(k.replace(/Bias$/,'')))
+export const getRegion=k=>/^brow(K|Thick|Density|Light|TailFine|Bend|Reach)/.test(k)?0:groupMap.findIndex(a=>a.includes(k.replace(/Bias$/,'')))
 export const assigned=Array(488).fill(3),weights=Array(488).fill(.035)
 function assign(G,a,w){for(let k of a){assigned[k]=G;weights[k]=w}}
 assign(3,oval,1.48)

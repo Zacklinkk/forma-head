@@ -13,7 +13,7 @@ import {demos,localVoices} from './speech.js'
 export const $=s=>document.querySelector(s)
 export const all=s=>Array.from(document.querySelectorAll(s))
 export const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-export const labels={...extraLabels,pomade:'定型后梳',grooves:'梳齿纹理',hemTurn:'内扣与外翘',curtain:'薄刘海覆盖',blowout:'蓬松吹整',barrel:'大卷弧度',faceVeil:'脸侧碎发',tailBloom:'马尾散开',recession:'发际与头顶稀疏度',frameRise:'镜架高度',frameSize:'镜片大小',frameDepth:'镜架前后',noRim:'无框程度',monochrome:'黑白强度',earFold:'对耳轮起伏',earTragus:'耳屏与对耳屏',earCrease:'耳前与耳后沟',earRoot:'耳根凹口',helixTurn:'上耳轮外旋',earJoin:'耳垂贴合',partLow:'颈侧垂落',templeArc:'额角蓬起',combAcross:'横向侧梳',combBack:'前落与后梳',combRise:'前发抬升',photoColor:'照片肤色与细节',photoFeminine:'照片女性基底',combRadius:'梳理范围',combStrength:'梳理力度',
+export const labels={...extraLabels,browLight:'眉色明度',earReveal:'露耳程度',templeLift:'额角发根挑高',tailArc:'马尾弧高',tailSwing:'马尾落向',sideTuck:'左右耳后收束',partCurve:'分线弧度',graduation:'前后层次差',waveShift:'卷度起点',pomade:'定型后梳',grooves:'梳齿纹理',hemTurn:'内扣与外翘',curtain:'薄刘海覆盖',blowout:'蓬松吹整',barrel:'大卷弧度',faceVeil:'脸侧碎发',tailBloom:'马尾散开',recession:'发际与头顶稀疏度',frameRise:'镜架高度',frameSize:'镜片大小',frameDepth:'镜架前后',noRim:'无框程度',monochrome:'黑白强度',earFold:'对耳轮起伏',earTragus:'耳屏与对耳屏',earCrease:'耳前与耳后沟',earRoot:'耳根凹口',helixTurn:'上耳轮外旋',earJoin:'耳垂贴合',partLow:'颈侧垂落',templeArc:'额角蓬起',combAcross:'横向侧梳',combBack:'前落与后梳',combRise:'前发抬升',photoColor:'照片肤色与细节',photoFeminine:'照片女性基底',combRadius:'梳理范围',combStrength:'梳理力度',
  jawTaper:'下颌向内收束',jawSlope:'下颌线斜度',malarSweep:'颧弓前后弧度',orbitTurn:'外眼眶后收',browTurn:'眉弓外缘转折',malarTurn:'颧部转折',cheekTurn:'颊部转折',jawTurn:'下颌转折',templeSpan:'耳上颅宽',earHollow:'耳前凹陷',ramusWidth:'下颌角外展',ramusDepth:'下颌角前后',
  eyeLevel:'眼眶高低',browSpan:'眉间距',browHeight:'整眉高低',browBody:'眉弓上下宽度',noseOffset:'鼻尖左右位置',lipOffset:'口唇左右位置',chinOffset:'颏尖左右位置',lowerHeight:'下面部高度',midHeight:'中面部高度',
  nasal:'鼻部整体',bridge:'鼻梁高度',tip:'鼻尖前突',alar:'鼻翼宽度',rotation:'鼻尖上旋',
@@ -122,7 +122,7 @@ const groups=[
  [['宽度与厚度','lips','mouthWidth','mouthLevel','upperLip','lowerLip','lips'],['唇线和唇峰','spline','cornerLevel','lipCurve','lipSide','lipPeak','lipOffset'],['侧面与外翻','lips','upperDepth','lowerDepth','lipDepth','cornerDepth','eversion','lowerEversion'],['口周组织','layers','philtrum','lipSupport','oralSupport'],['颌面支撑与牙列','bone','maxilla','chinOut','incisors','toothDepth','biteDepth']],[],
  [['颅顶与后脑','head','crown','skullWidth','templeSpan','occiput','occiputHigh','occiputLow'],['额头','scan-face','foreheadHeight','foreheadDepth','browBone','browPad'],['颈部轮廓','user-round','neckLength','neckWidth','neckDepth','nape','neckFront','neckLean'],['喉结与颈前','user-round','throat','throatHeight','throatWidth','throatSoft'],['颏颈交界','jaw','jawEdge','submental','jowl','neckTension']],
  [['耳廓位置','head','earUp','earForward','ears','earTilt'],['耳根与连接','spline','earRoot','helixTurn','earJoin','earCrease','earFold','earTragus'],['耳部形态','spline','earScale','earWidth','earTop','earRim','earBowl','earLobe','lobeX','earTopX','earRimY']],
- [['眉毛与眉形','spline','browThick','browBend','browLength','browReach','browDensity','browTailFine'],['眉头、眉峰与眉尾','scan-eye','browSpan','browHeight','browInner','browArch','browTail'],['上下睫毛','eye','lashLength','lashDensity','lashWidth','lashCurl','lashLower']]
+ [['眉毛与眉形','spline','browThick','browBend','browLength','browReach','browDensity','browLight','browTailFine'],['眉头、眉峰与眉尾','scan-eye','browSpan','browHeight','browInner','browArch','browTail'],['上下睫毛','eye','lashLength','lashDensity','lashWidth','lashCurl','lashLower']]
 ]
 export const colors={hairColor:['#201916','#4d2d21','#171f2d','#887057','#969393'],shirtColor:['#f2f3f6','#273747','#808e9f','#171a21'],bg:['#d7dfe8','#f4f4f4','#3c4555','#ddd4c9']}
 export function panelHTML(ui,state,speech){
@@ -226,7 +226,8 @@ export function panelHTML(ui,state,speech){
      return '<button type="button" class="'+(selected?'active':'')+'" aria-label="'+title+'" title="'+title+'" aria-pressed="'+selected+'" data-act="groom:'+j+'">'+img+'<span>'+title+'</span></button>'
    }).join('')
    const filterBar='<div class="segments salon-tabs">'+[[0,'全部'],[4,'女士'],[1,'短发'],[2,'披发'],[3,'马尾']].map(([i,name])=>choice('cutGroup:'+i,name,i===filter)).join('')+'</div>'
-   out+=group('发型库 <small class="cut-note">'+salonOrder.filter(pick).length+' 款<span> · 左右滑动</span></small>','hair',filterBar+'<div class="preset-grid cuts">'+cards+'</div>',toggle('hair','显示头发',state))
+   out+=group('发型库 <small class="cut-note">'+salonOrder.filter(pick).length+' 款<span> · 左右滑动</span></small>','hair',filterBar+'<div class="preset-grid cuts">'+cards+'</div>'+
+     (state.flags.hair?action('checkTurns','columns-2','三视图校对','secondary open-turns','用当前造型校对正面、侧面和背面',16,'aria-haspopup="dialog"'):''),toggle('hair','显示头发',state))
    if(state.flags.hair){
     if(V.cutStyle>=2)out+=group('发型轮廓','wind',
        '<div class="segments lift-presets" role="group" aria-label="快速调整蓬松度">'+liftLevels.map(o=>choice('lift:'+o.key,o.name,V.bulk===o.bulk)).join('')+'</div>'+
@@ -253,12 +254,13 @@ export function panelHTML(ui,state,speech){
     if(V.cutStyle===1)out+=group('短发与发旋','wind',fields('recession','topCrop','taperHeight','whorlX','whorlZ','whorlTwist')+
       detail('正值向画面右侧或前额移动。把方向拖到两端，比较相反的旋向。')+sec('checkWhorl','scan-search','俯视发旋'))
     if(V.cutStyle===0)out+=group('头顶与前发','wind',fields('combAcross','combBack','combRise','pomade','grooves')+detail('横向侧梳控制左右走向。前落与后梳取负值时发梢朝向额头，取正值时梳向后脑。'))
-    if(V.cutStyle>=2)out+=group('吹整与层次','wind',fields('blowout','barrel','faceVeil','curtain',...(V.cutStyle===3?['hemTurn']:[]),...(V.cutStyle>=4?['tailBloom']:[]))+detail('沿头顶、耳侧和枕部弧线托起外层发束。拖到负值会逐渐贴近内层。'))
-    if(V.cutStyle>=2)out+=group('额角与脸侧','wind',fields('templeArc','frameLength','frameAngle',...(V.cutStyle===3?['partLow']:[]))+
+    if(V.cutStyle>=2)out+=group('吹整与层次','wind',fields('blowout','barrel','waveShift','graduation','faceVeil','curtain',...(V.cutStyle===3?['hemTurn']:[]),...(V.cutStyle>=4?['tailBloom','tailArc','tailSwing']:[]))+detail('沿头顶、耳侧和枕部弧线托起外层发束。拖到负值会逐渐贴近内层。'))
+    if(V.cutStyle>=2)out+=group('额角与脸侧','wind',fields('earReveal','sideTuck','templeLift',...(V.cutStyle<=3?['partCurve']:[]),'templeArc','frameLength','frameAngle',...(V.cutStyle===3?['partLow']:[]))+
       detail(V.cutStyle===3?'向右调高颈侧垂落，发束沿颈侧下落得更久，靠近肩膀才分开。转到侧面观察。':'调整额前弧度、碎发长度与朝向，前额发根保持贴合。'))
     out+=group('发际线与鬓角','spline',fields('frontEdge','cornerEdge','centerPeak','sideburns','napeEdge')+detail('移动发根在头皮上的位置。选寸头或马尾最容易观察，长刘海可能遮住发际线。'))
     out+=group('头皮与外形','head',fields(...(V.cutStyle>=4?['ponyHeight','hairLength','wave']:V.cutStyle?['hairLength',...(V.cutStyle>1?['wave']:[])]:[]),'hairFit',...(V.cutStyle<2?['sideVolume','crownVolume','backVolume']:[])))
-    out+=group('分束与生长方向','wind',fields('rootAir','lockSpread','topFlow','templeFlow','napeFlow',...(V.cutStyle<=1?['taper']:[]),...(V.cutStyle===0?['fringeDrop']:[]),'tipTurn',...(V.cutStyle>1?['waveSpace','separation','layers']:[])))
+    out+=group('分束与生长方向','wind',fields('rootAir','lockSpread','topFlow','templeFlow','napeFlow',...(V.cutStyle<=1?['taper']:[]),...(V.cutStyle!==1?['fringeDrop']:[]),'tipTurn',...(V.cutStyle>1?['waveSpace','separation','layers']:[]))+
+      (V.cutStyle>=2?detail(V.cutStyle>=4?'马尾需先在「吹整与层次」增加薄刘海覆盖，再调前额垂落。':'前额垂落调整前发弧度。要移动发根，请在「发际线与鬓角」调整前额高度和额角后移。'):''))
     out+=group('分缝和长度','sliders-horizontal',fields(...(V.cutStyle>=4?['disorder']:V.cutStyle===1?['sweep','bulk','disorder']:['parting','fringeLen','sweep',...(V.cutStyle<2?['bulk']:[]),'disorder'])))
     out+=group('发色和质感','sun',swatch('发色','hairColor')+fields('fiberDensity','hairShine'))
     out+=group('随头部摆动','wind','<div class="segments">'+['完整发丝','轻量预览'].map((t,j)=>choice('hairDetail:'+j,t,!!j===!!ui.quickHair)).join('')+'</div>'+

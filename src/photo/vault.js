@@ -1,9 +1,9 @@
 // Estimate the hidden envelope. Visible skin, marked measurements, inferred
 // anatomy and a residual relative to a known hairstyle are separate sources.
 import anthropometry from '../lib/cranial-prior.json' with {type:'json'}
-import groom from '../lib/groom-sensitivity.json' with {type:'json'}
+import {scalpConfidence,responseFor,shapeEvidence} from './hair-response.js'
 import {scalpReading,quantile}from './scalp.js'
-import {facialSpans,hairSectors}from './head-evidence.js'
+import {facialSpans,hairSectors,innerSectors}from './head-evidence.js'
 import {clamp,smooth}from '../rig.js'
 import {theta}from './head-surface.js'
 const {max,min,abs}=Math
@@ -50,12 +50,20 @@ export function estimateVault(im,view,base,opt={}){
  const meta=im.appearance,sc=userMask?scalpReading(im.plane):meta?.scalp
  const spans=facialSpans(im,L.yaw,L.pitch)
  if(!spans||spans.filter(Number.isFinite).length<3)return null
- const pick=meta?.ranked?.[0],preset=pick&&groom[pick.id]
- const subj=opt.hairPrior!==false&&sc?.state==='covered'&&!userMask&&pick?.score>.72&&abs(L.yaw)<17&&abs(L.pitch)<14
+ const pick=meta?.ranked?.[0]
+ const hair=scalpConfidence(pick)
+ const subj=opt.hairPrior!==false&&sc?.state==='covered'&&!userMask&&hair>0&&abs(L.yaw)<17&&abs(L.pitch)<14
+ const sector=subj?hairSectors(sc):[]
+ const preset=subj?responseFor(pick.id,sector):null
  const reliability=smooth(22,5,abs(L.yaw))*smooth(22,6,abs(L.pitch))
+ const bilateral=smooth(12,3,abs(L.yaw))**2*smooth(13,3,abs(L.pitch))**2
  const ear=rimDisplacement(view)
  const n=anthropometry
- const size=robustScale(im,L,spans,subj?preset:null)
+ const measured=robustScale(im,L,spans,subj?preset:null)
+ // New salon profiles and visible spans use the same image-plane units.
+ // A camera fitted to the lower face has its own scale. Use it as a
+ // fallback when the measured family is uncertain.
+ const size=preset?.inner?1+(measured-1)*(1-.88*hair*bilateral):measured
  const dif=spans.map((x,k)=>{
   const ref=subj&&preset?.spans[k]||floor[k]
   return x==null?null:bound((x*size-ref)/ref*n.xmean[k],2.5*n.deviation[k])
@@ -90,8 +98,7 @@ export function estimateVault(im,view,base,opt={}){
    const scope=(k==='skullWidth'?1.12:k==='crown'?.78:.54)*support*reliability*(exposedSkin?.18:1.)
    push(4.5*(proposal-(base[k]||0)*.58),scope,{[k]:4.5})
  }
- const hair=smooth(.72,.93,pick?.score||0)
- const sector=subj?hairSectors(sc):[]
+ const evidence={inner:0}
  let hairWeight=0,sections=0
  if(subj&&preset&&!bare&&sector.filter(Number.isFinite).length>=3){
    // Subtract the hairstyle's nominal volume; estimate changes only.
@@ -100,16 +107,24 @@ export function estimateVault(im,view,base,opt={}){
    for(let i=0;i<sector.length;i++){
      const ref=preset.shape[i]
      if(!ref||sector[i]==null)continue
-     const [mu,c,w]=ref,delta=sector[i]*size-mu
+     const scale=preset.inner?1:size
+     const [mu,c,w,,noise=0]=ref,delta=sector[i]*scale-mu
      if(abs(delta)>16)continue
-     available.push({i,delta,c,w})
+     available.push({i,delta,c,w,noise})
    }
    const med=quantile(available.map(q=>abs(q.delta)))
-   const conf=smooth(13,6,med)*hair*reliability
-   if(available.length>=3&&conf>.015){
-    for(const {i,delta,c,w}of available){
+   // Yaw and pitch hide part of the opposite hairline even when the
+   // facial landmark camera is accurate. Attenuate bilateral evidence
+   // before the cheek or temple becomes a silhouette on one side.
+   const angle=preset.inner?bilateral:reliability
+   const conf=smooth(13,6,med)*hair*angle
+   if(preset.inner&&available.length>=3&&conf>.015){
+    sections=shapeEvidence(preset,sector,innerSectors(sc),base,conf,push,evidence)
+    hairWeight=sections?conf:0
+   }else if(available.length>=3&&conf>.015){
+    for(const {i,delta,c,w,noise}of available){
      const coeff={crown:bound(c,20),skullWidth:bound(w,16)}
-     const factor=i===5?.66:1
+     const factor=(i===5?.66:1)/(1+(noise/2.25)**2)
      const target=delta-coeff.crown*(base.crown||0)-coeff.skullWidth*(base.skullWidth||0)
      push(target,.129*factor*conf,coeff,3.15)
     }
@@ -121,8 +136,8 @@ export function estimateVault(im,view,base,opt={}){
    if(edge>91&&edge<137)push(bound(edge-114,9)-15.2*(base.crown||0),.046*reliability,{crown:15.2},4)
  }
  return {terms,spans:spans.map(x=>x==null?null:round(x)),ear,aim,
-   size:round(size),hairWeight:round(hairWeight),sections,estimate:dim.map(round),state:sc?.state,
-   visible:bare,exposed:exposed.length,reliability:round(reliability*support),style:subj?pick.id:null}
+   size:round(size),hairWeight:round(hairWeight),sections,inner:evidence.inner,estimate:dim.map(round),state:sc?.state,
+   visible:bare,exposed:exposed.length,reliability:round(reliability*support),style:subj?pick.id:null,current:!!preset?.extent}
 }
 export function priors(prior,keys,delta){
  return (prior?.terms||[]).map(({target,weight,coeff,cap})=>{

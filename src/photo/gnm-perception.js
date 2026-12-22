@@ -90,7 +90,25 @@ export function applyGNMLandmarkWeights(model, view, opts = {}) {
   }
 }
 
-// GNM Sticky-Lips resting mouth fissure deadzone: suppresses micro false jaw/part openings (<2.4% eye span)
+// Measured lip contact from both projections. Normalize to the span of
+// the outer canthi. A signed distance along the facial vertical is stable
+// under roll. A manual override or an uncertain/hidden lip wins over this prior.
+export function contactEvidence(image,aperture){
+  const {points:p,glr:q,gnmGuide:fit}=image
+  if(!fit||fit.confidence<.4||!q||!p||aperture>=.023)return 0
+  const dx=p[263][0]-p[33][0],dy=p[263][1]-p[33][1],span=dx*dx+dy*dy
+  if(span<900)return 0
+  const pairs=[[226,233,.52],[227,234,.24],[597,603,.24]]
+  let gap=0,uncertainty=0
+  for(const [a,b,w]of pairs){
+    if(!q[a]||!q[b])return 0
+    gap+=w*((q[b][1]-q[a][1])*dx-(q[b][0]-q[a][0])*dy)/span
+    uncertainty+=.5*w*(q[a][2]+q[b][2])/Math.sqrt(span)
+  }
+  return smooth(.023,.011,aperture)*smooth(.032,.018,Math.abs(gap))
+    *smooth(.046,.017,uncertainty)*smooth(.4,.75,fit.confidence)
+}
+// Resting mouth fissure deadzone for the expression prior.
 export function applyGNMStickyLipsPrior(openRatio, exprPrior) {
   if (!exprPrior) return exprPrior
   if (openRatio < 0.032) {

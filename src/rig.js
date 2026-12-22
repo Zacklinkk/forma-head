@@ -68,6 +68,13 @@ export class Volume {
    if(this.body||this.neckBody){
     const bodyAmt=this.body||(this.neckBody*smooth(-82,-122,y))
     if(bodyAmt>1e-4){
+    // Carry the narrow shoulders below the collar into the whole bust.
+    // Skin, cotton and the contact surface all query this displacement.
+    if(y< -130&&this.body){
+       const shoulder=this.body*smooth(130,227,-y)
+       o[j]-=.097*shoulder*x
+       o[j+2]-=.144*shoulder*(z+94)
+    }
     let {off,dims:d,step}=this.m.body
     let u=Math.abs(x)/step,v=(y-off[1])/step,w=(z-off[2])/step
     if(u>=0&&u<d[0]-1&&v>=0&&v<d[1]-1&&w>=0&&w<d[2]-1){

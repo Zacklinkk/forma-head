@@ -1,3 +1,4 @@
+import {tieOffset}from './lib/tie.js'
 import {reducedHair,reducedFibres}from './lib/hair-preview.js'
 import {croppedEdge}from './lib/short-roots.js'
 import {inspectGuides}from './lib/hair-guides.js'
@@ -43,7 +44,9 @@ export function hairGeometry(seed=2254,keepGuides=false,packed=null){
    if(last)h.lerp(last,.32).normalize()
    h.applyAxisAngle(tangent,bank+twist*(t-.5))
    last=h
+   const draped=packed.head.kind>=2&&pts.length>=25
    let w=width*(.73+.21*Math.sin(t*PI))*(1-.76*t*t*t)*smooth(0.,.096,t)
+   if(draped)w*=1+(.56+(pts.length>=40?1.14:0))*smooth(.48,.91,t)
    for(let i of [-1,1]){
     let q=p.clone().addScaledVector(h,w*i)
     let ns=n.clone().addScaledVector(h,.16*i).normalize()
@@ -110,7 +113,8 @@ export function makeHair(group,u,renderer,packed,skin) {
   if(delta)overlay?.sync()
   if(tie){
    const a=packed.head.tie,t=volume.point(...a)
-   tie.position.set(t[0],t[1]+22.5*(c.ponyHeight||0),t[2]+(kind===5?-4.1:14.8)*(c.ponyHeight||0))
+   const [dy,dz]=tieOffset(kind,c.ponyHeight||0)
+   tie.position.set(t[0],t[1]+dy,t[2]+dz)
   }
  },
  update(A,dt,opt){
@@ -133,4 +137,3 @@ export function makeHair(group,u,renderer,packed,skin) {
    return active
  }}
 }
-

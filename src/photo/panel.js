@@ -57,6 +57,14 @@ export function markup(){
     <div id="ph-input">
      <div class="ph-row"><h3>参考视角</h3>${btn('clear','trash-2','清空','plain')}</div>
      <div id="ph-views"></div>
+     <div class="ph-row ph-base">
+      <label for="ph-gender">造型基底</label>
+      <select id="ph-gender" aria-label="选择造型基底"><option value="auto">自动匹配</option><option value="female">女性基底</option><option value="male">男性基底</option></select>
+     </div>
+     <div id="ph-reference" hidden>
+      <div class="ph-row"><label class="ph-check" title="用第二组独立标点校准脸部形状"><input type="checkbox" id="ph-gnm" checked>GNM 辅助拟合</label>${btn('reference','scan-face','查看点位','plain')}</div>
+      <p id="ph-gnm-state" class="ph-tip" aria-live="polite"></p>
+     </div>
      <p id="ph-hint" class="ph-tip"></p>
      ${globalThis.FORMA_ASSETS?.['side-a.jpg']?btn('estimates','circle-play','加入示例的左右斜侧照','plain full'):''}
      <details id="ph-batch" class="ph-more">
@@ -93,8 +101,6 @@ export function markup(){
     </div>
     <div id="ph-look" hidden>
      <div class="ph-row"><h3>头像外观</h3><span class="ph-small" id="ph-timing"></span></div>
-     <label class="ph-check" for="ph-gender">造型基底</label>
-     <select id="ph-gender" aria-label="选择造型基底"><option value="auto">自动匹配</option><option value="female">女性基底</option><option value="male">男性基底</option></select>
      <label class="ph-check"><input type="checkbox" id="ph-skin" checked>带入固有肤色与去阴影肤纹</label>
      <p class="ph-tip">自动匹配只用于选择造型起点。眉眼、耳廓和表情仍按照片拟合。</p>
      <label class="ph-check"><input type="checkbox" id="ph-light" checked>匹配照片主光、色温与红润光泽</label>
@@ -107,6 +113,20 @@ export function markup(){
      <label class="ph-check" for="ph-style">发型</label>
      <select id="ph-style" aria-label="匹配照片发型"><option value="-1">根据照片选择</option><option value="-2">保留原发型</option>${hairStyles.map(([name],k)=>'<option value="'+k+'">'+name+'</option>').join('')}</select>
      <div id="ph-choices" hidden></div>
+     <p id="ph-hair-guidance" class="ph-tip" aria-live="polite" hidden></p>
+     <details id="ph-lock-fit" hidden>
+      <summary>发束对照 <span id="ph-lock-state"></span></summary>
+      <div class="ph-lock-flags">
+       <label class="ph-check" hidden><input type="checkbox" id="ph-forelock-fit" checked>前发弧度</label>
+       <label class="ph-check" hidden><input type="checkbox" id="ph-ear-fit" checked>耳侧发束</label>
+       <label class="ph-check" hidden><input type="checkbox" id="ph-loft-fit" checked>整体蓬松</label>
+      </div>
+      <table aria-label="发型预设与拟合值">
+       <thead><tr><th>调节项</th><th>预设</th><th>当前</th></tr></thead>
+       <tbody id="ph-lock-values"></tbody>
+      </table>
+      <p class="ph-tip">取消勾选，对比这组参数的预设值。应用后，在「发型」中继续梳理。</p>
+     </details>
      <p class="ph-tip">按看得见的轮廓匹配发型。后脑和扎点只能推测，可手选发型或在「发型」页修改。</p>
     </div>
     <div id="ph-fit">
@@ -115,6 +135,8 @@ export function markup(){
       <div class="ph-choose">${regions.map((v,i)=>'<label><input type="checkbox" class="ph-reg" data-id="'+i+'" '+'checked'+'>'+v+'</label>').join('')}</div>
       <label class="ph-check"><input type="checkbox" id="ph-precise" checked>三维轮廓精修</label>
       <p class="ph-tip">用各视角共有的空间位移微调轮廓。标点偏差较大时，可关闭精修或先拖动校正。</p>
+      <label class="ph-check"><input type="checkbox" id="ph-surface" checked aria-describedby="ph-surfaceHint">参考 GNM 面部深度</label>
+      <p class="ph-tip" id="ph-surfaceHint">联合拟合时自动判断是否补足鼻梁、面颊和下巴的深度。手动标点、调整起始深度或使用正侧照时以你的输入为准。</p>
       <label class="ph-check"><input type="checkbox" id="ph-bias" checked>允许左右差异</label>
       <label class="ph-check"><input type="checkbox" id="ph-rimOnly" aria-describedby="ph-rimHint">只用主点与轮廓</label>
       <p class="ph-tip" id="ph-rimHint">面颊或嘴边拉扯时，试试仅按眉眼、鼻、唇和脸缘求形。手动点仍生效。头形和正侧面单独处理。</p>

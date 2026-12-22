@@ -170,15 +170,18 @@ export function combTie(data,d){
    if(zones[k/7]!==3)continue
    const b=(a+round(joins[k/7]*(n-1)/65535))*3
    const x=P[b]*.01+d[b],y=P[b+1]*.01+d[b+1],z=P[b+2]*.01+d[b+2]
-   for(let m=1;m<=7;m++){
+   const near=(b-3*a)/3
+   const distance=Math.hypot(x-P[3*a]*.01-d[3*a],y-P[3*a+1]*.01-d[3*a+1],z-P[3*a+2]*.01-d[3*a+2])
+   const jet=high?4:1.5+2.5*S(18,74,distance)
+   for(let m=1;m<=min(7,near-1);m++){
      const j=b-3*m
      const dy=P[j+1]*.01+d[j+1]-y,dz=P[j+2]*.01+d[j+2]-z
-     const push=max(0,ny*dy+nz*dz+min(12,3.42*m))*S(8.,3.,m)
+     const push=max(0,ny*dy+nz*dz+min(3*jet,.855*jet*m))*S(8.,3.,m)
      d[j+1]-=ny*push;d[j+2]-=nz*push
      const w=S(4.7,.3,m)*.873
      d[j]+=w*(x-P[j]*.01-d[j])
-     d[j+1]+=w*(-m*ny*4.-dy+ny*push)
-     d[j+2]+=w*(-m*nz*4.-dz+nz*push)
+     d[j+1]+=w*(-m*ny*jet-dy+ny*push)
+     d[j+2]+=w*(-m*nz*jet-dz+nz*push)
    }
  }
 }

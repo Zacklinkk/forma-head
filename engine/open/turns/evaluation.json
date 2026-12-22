@@ -1,0 +1,681 @@
+{
+  "inputs": "Nine generated hairstyle sheets used in design and tuning. No human test set.",
+  "angles": [
+    "front",
+    "side",
+    "back"
+  ],
+  "definitions": {
+    "iou": "Overlap of registered dark regions within the common valid area.",
+    "replay": "Two synthetic variants of the public head per cut. Appearance analysis with the styling basis specified.",
+    "photos": "Front panel only. Browser file input, automatic basis and preset. Other panels withheld.",
+    "mirror": "Same inputs after horizontal reversal.",
+    "crop": "Same front panels at 77% width and 60% height, removing top and ends.",
+    "first3": "First three preset suggestions in the ranker or browser. ID numbers refer to groom-styles.js."
+  },
+  "iou": {
+    "v78": [
+      0.5194,
+      0.5845,
+      0.699
+    ],
+    "v79": [
+      0.7308,
+      0.7311,
+      0.8836
+    ],
+    "better": 27,
+    "total": 27
+  },
+  "replay": {
+    "count": 18,
+    "first": 18,
+    "top3": 18
+  },
+  "photos": {
+    "normal": {
+      "count": 9,
+      "first": 9,
+      "top3": 9,
+      "femaleBase": 9,
+      "hints": 1
+    },
+    "mirror": {
+      "count": 9,
+      "first": 9,
+      "top3": 9,
+      "femaleBase": 9,
+      "hints": 1
+    },
+    "crop": {
+      "count": 9,
+      "first": 8,
+      "top3": 9,
+      "femaleBase": 9,
+      "hints": 9
+    }
+  },
+  "rows": [
+    {
+      "id": 7,
+      "name": "过耳短发",
+      "v78": [
+        0.5643,
+        0.7126,
+        0.7416
+      ],
+      "v79": [
+        0.7281,
+        0.8197,
+        0.9131
+      ],
+      "replay": [
+        {
+          "id": 7,
+          "predicted": 7,
+          "first3": [
+            7,
+            15,
+            11
+          ]
+        },
+        {
+          "id": 7,
+          "predicted": 7,
+          "first3": [
+            7,
+            15,
+            11
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 7,
+          "predicted": 7,
+          "first3": [
+            7,
+            15,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 7,
+          "predicted": 7,
+          "first3": [
+            7,
+            15,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 7,
+          "predicted": 7,
+          "first3": [
+            7,
+            15,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "空气短卷",
+      "v78": [
+        0.6501,
+        0.6949,
+        0.761
+      ],
+      "v79": [
+        0.7259,
+        0.7849,
+        0.8745
+      ],
+      "replay": [
+        {
+          "id": 15,
+          "predicted": 15,
+          "first3": [
+            15,
+            7,
+            17
+          ]
+        },
+        {
+          "id": 15,
+          "predicted": 15,
+          "first3": [
+            15,
+            7,
+            17
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 15,
+          "predicted": 15,
+          "first3": [
+            15,
+            7,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 15,
+          "predicted": 15,
+          "first3": [
+            15,
+            7,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 15,
+          "predicted": 15,
+          "first3": [
+            15,
+            7,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "锁骨外翘",
+      "v78": [
+        0.5876,
+        0.6051,
+        0.7625
+      ],
+      "v79": [
+        0.7878,
+        0.7721,
+        0.9236
+      ],
+      "replay": [
+        {
+          "id": 18,
+          "predicted": 18,
+          "first3": [
+            18,
+            10,
+            7
+          ]
+        },
+        {
+          "id": 18,
+          "predicted": 18,
+          "first3": [
+            18,
+            10,
+            7
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 18,
+          "predicted": 18,
+          "first3": [
+            18,
+            10,
+            8
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 18,
+          "predicted": 18,
+          "first3": [
+            18,
+            10,
+            8
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 18,
+          "predicted": 10,
+          "first3": [
+            10,
+            16,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "过肩长发",
+      "v78": [
+        0.504,
+        0.5274,
+        0.6685
+      ],
+      "v79": [
+        0.7675,
+        0.7048,
+        0.8971
+      ],
+      "replay": [
+        {
+          "id": 8,
+          "predicted": 8,
+          "first3": [
+            8,
+            10,
+            16
+          ]
+        },
+        {
+          "id": 8,
+          "predicted": 8,
+          "first3": [
+            8,
+            10,
+            16
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 8,
+          "predicted": 8,
+          "first3": [
+            8,
+            16,
+            10
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        },
+        "mirror": {
+          "id": 8,
+          "predicted": 8,
+          "first3": [
+            8,
+            16,
+            10
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        },
+        "crop": {
+          "id": 8,
+          "predicted": 8,
+          "first3": [
+            8,
+            10,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "法式波浪",
+      "v78": [
+        0.521,
+        0.5404,
+        0.7005
+      ],
+      "v79": [
+        0.7818,
+        0.7115,
+        0.8724
+      ],
+      "replay": [
+        {
+          "id": 10,
+          "predicted": 10,
+          "first3": [
+            10,
+            18,
+            16
+          ]
+        },
+        {
+          "id": 10,
+          "predicted": 10,
+          "first3": [
+            10,
+            8,
+            18
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 10,
+          "predicted": 10,
+          "first3": [
+            10,
+            8,
+            16
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 10,
+          "predicted": 10,
+          "first3": [
+            10,
+            8,
+            16
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 10,
+          "predicted": 10,
+          "first3": [
+            10,
+            16,
+            18
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "层次大波浪",
+      "v78": [
+        0.4982,
+        0.4646,
+        0.7035
+      ],
+      "v79": [
+        0.7674,
+        0.6075,
+        0.8797
+      ],
+      "replay": [
+        {
+          "id": 16,
+          "predicted": 16,
+          "first3": [
+            16,
+            8,
+            10
+          ]
+        },
+        {
+          "id": 16,
+          "predicted": 16,
+          "first3": [
+            16,
+            10,
+            8
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 16,
+          "predicted": 16,
+          "first3": [
+            16,
+            10,
+            8
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 16,
+          "predicted": 16,
+          "first3": [
+            16,
+            10,
+            8
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 16,
+          "predicted": 16,
+          "first3": [
+            16,
+            10,
+            8
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "高马尾",
+      "v78": [
+        0.3502,
+        0.5433,
+        0.5437
+      ],
+      "v79": [
+        0.6319,
+        0.7237,
+        0.8544
+      ],
+      "replay": [
+        {
+          "id": 9,
+          "predicted": 9,
+          "first3": [
+            9,
+            11,
+            17
+          ]
+        },
+        {
+          "id": 9,
+          "predicted": 9,
+          "first3": [
+            9,
+            11,
+            17
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 9,
+          "predicted": 9,
+          "first3": [
+            9,
+            11,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 9,
+          "predicted": 9,
+          "first3": [
+            9,
+            11,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 9,
+          "predicted": 9,
+          "first3": [
+            9,
+            11,
+            17
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "低束马尾",
+      "v78": [
+        0.531,
+        0.5329,
+        0.7113
+      ],
+      "v79": [
+        0.7175,
+        0.6907,
+        0.8582
+      ],
+      "replay": [
+        {
+          "id": 11,
+          "predicted": 11,
+          "first3": [
+            11,
+            9,
+            7
+          ]
+        },
+        {
+          "id": 11,
+          "predicted": 11,
+          "first3": [
+            11,
+            9,
+            17
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 11,
+          "predicted": 11,
+          "first3": [
+            11,
+            9,
+            7
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 11,
+          "predicted": 11,
+          "first3": [
+            11,
+            9,
+            7
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 11,
+          "predicted": 11,
+          "first3": [
+            11,
+            15,
+            7
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "薄刘海马尾",
+      "v78": [
+        0.4686,
+        0.6396,
+        0.6982
+      ],
+      "v79": [
+        0.669,
+        0.7649,
+        0.8794
+      ],
+      "replay": [
+        {
+          "id": 17,
+          "predicted": 17,
+          "first3": [
+            17,
+            11,
+            15
+          ]
+        },
+        {
+          "id": 17,
+          "predicted": 17,
+          "first3": [
+            17,
+            9,
+            15
+          ]
+        }
+      ],
+      "photos": {
+        "normal": {
+          "id": 17,
+          "predicted": 17,
+          "first3": [
+            17,
+            11,
+            15
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "mirror": {
+          "id": 17,
+          "predicted": 17,
+          "first3": [
+            17,
+            11,
+            15
+          ],
+          "femaleBase": true,
+          "hasTip": false
+        },
+        "crop": {
+          "id": 17,
+          "predicted": 17,
+          "first3": [
+            17,
+            15,
+            11
+          ],
+          "femaleBase": true,
+          "hasTip": true
+        }
+      }
+    }
+  ]
+}

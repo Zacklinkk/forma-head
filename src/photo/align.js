@@ -1,3 +1,4 @@
+import {drawGuide}from './gnm-guide.js'
 import {pins,turnName}from './turn.js'
 import {sets}from './checkpoints.js'
 import{primary,traces,profileSteps}from './model.js'
@@ -44,6 +45,7 @@ export function alignImage(el,announce,onEdit){
   if(!im)return
   let [ox,oy]=screen([0,0])
   g.drawImage(im.image,ox,oy,scale()*im.w,scale()*im.h)
+  if(display.reference&&im.gnmGuide){drawGuide(g,im,screen);return}
   if(display.mask)showMask(g,im,screen)
   if(!visible&&!im.profile&&!head()&&!folding())return
   const p=im.points
@@ -147,6 +149,7 @@ export function alignImage(el,announce,onEdit){
  }
  const position=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  function hit(x,y,finger=false){
+  if(display.reference&&im.gnmGuide)return -1
   let m=-1,b=finger?17:11
   const list=visible||im.profile?[...markers()]:[]
   if(head()?.enabled)list.push(...(head().rendered||[]).map(k=>baseId+k),...(head().upper||[]).map(k=>browId+k))

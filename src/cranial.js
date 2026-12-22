@@ -11,7 +11,7 @@ export const dentalKeys=['incisors','toothDepth','biteDepth']
 export const lipKeys=['cornerDepth','lipSupport','oralSupport','upperLip','lowerLip','upperDepth','lowerDepth']
 export const canthalKeys=['eyeSize','upperLid','lowerLid','upperArc','lowerArc']
 import {browKeys} from './lib/brow-curve.js'
-export const trimKeys=[...browKeys,'browThick','browDensity','browBend','browReach','browTailFine','lashLength','lashCurl','lashDensity','lashWidth','lashLower']
+export const trimKeys=[...browKeys,'browThick','browDensity','browLight','browBend','browReach','browTailFine','lashLength','lashCurl','lashDensity','lashWidth','lashLower']
 export const pairs=[...sideKeys,...freeKeys.slice(0,5),...freeKeys.slice(6,9),...trimKeys,'eyeLevel','browSpan','browHeight','browBody','orbit','spacing','malar','zygoma','browBone','mandible','jawDrop','jawArc','lowerFace','alar','malarPad','buccalPad','cheekFill','masseter','temple','ears','cornerLevel','cornerDepth','lipSide','mouthWidth','upperLip','lowerLip','upperDepth','lowerDepth','eversion','lowerEversion','lipPeak','eyeSize','eyeDepth','slant','irisSize',...auricleKeys,...orbitKeys,'wingY','wingZ','nostril','jawEdge','ramus','jowl','gonialShape','cheekLower','occiput','skullWidth','neckWidth']
 export const isPaired=k=>pairs.includes(k)
 export function sideValue(values,k,sign=0){return (values[k]||0)+(values[k+'Bias']||0)*sign}
@@ -117,4 +117,3 @@ export function jawDepth(values,x,y,z,id){
  const yOffset=(values.incisors||0)*1.87
  return [yOffset,(values.toothDepth||0)*2.2+(values.biteDepth||0)*(upper?1.02:-.89)]
 }
-

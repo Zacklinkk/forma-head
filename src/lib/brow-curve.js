@@ -89,7 +89,7 @@ export const browStyles=[
  ['柳叶',[-.27,.01,.11,.13,.0,-.14],[-.27,-.15,.09,.17,.22,.49],-.29,.42,-.10],
  ['垂尾',[.36,.19,.04,-.15,-.33,-.44],[-.02,.05,.11,-.22,-.24,-.32],.02,.14,.0]
 ]
-export const styleKeys=[...browKeys,'browThick','browDensity','browTailFine','browReach','browBend','browArch','browInner','browTail','browLength']
+export const styleKeys=[...browKeys,'browThick','browDensity','browLight','browTailFine','browReach','browBend','browArch','browInner','browTail','browLength']
 export function browPreset(i){
  const [,Y,X,thick,fine,density]=browStyles[i]
  let v=Object.fromEntries(styleKeys.map(k=>[k,0]))
@@ -99,4 +99,3 @@ export function browPreset(i){
  if(i===4)v.browK3Up=.24
  return v
 }
-

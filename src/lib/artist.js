@@ -1,3 +1,4 @@
+import {hairStyles} from './groom-styles.js'
 // Public studio shapes. Importing a personal JSON remains optional.
 const preset = (values, specs = false) => ({
   values, flags: {hair:true, live:true, specs}, brushes:[], shirtColor:0, hairColor:0, bg:0
@@ -84,24 +85,9 @@ export const revision = {
 }
 export const alt = preset({
   "chinRound": 0.64,
-  "jawRound": 0.59,
+  "jawRound": 0.39,
   "feminine": 1,
-  "cutStyle": 3,
-  "blowout": 0.75,
-  "barrel": 0.26,
-  "faceVeil": 0.78,
-  "parting": -0.14,
-  "partLow": 0.53,
-  "wave": 0.28,
-  "rootAir": 0.26,
-  "topFlow": -0.24,
-  "templeFlow": 0.11,
-  "napeFlow": 0.27,
-  "tipTurn": 0.16,
-  "lockSpread": 0.67,
-  "waveSpace": 0.07,
-  "disorder": 0.22,
-  "fiberDensity": 1.14,
+  ...hairStyles[8][1],
   "eyeSize": 0.44,
   "innerEyeX": -0.12,
   "outerEyeX": 0.35,
@@ -115,9 +101,10 @@ export const alt = preset({
   "lashWidth": 0.08,
   "lashLower": -0.12,
   "lashCurl": 0.24,
-  "browThick": -0.26,
+  "browThick": -0.32,
   "browTailFine": 0.22,
-  "browDensity": -0.13,
+  "browDensity": -0.17,
+  "browLight": 0.22,
   "browBend": -0.07,
   "browSpan": 0.22,
   "browTail": 0.23,
@@ -125,9 +112,11 @@ export const alt = preset({
   "lowerFace": -0.17,
   "chinWidth": -0.06,
   "chin": 0.08,
-  "ramus": 0.24,
-  "jawEdge": 0.46,
-  "neckTension": 0.2,
+  "ramus": 0.12,
+  "jawEdge": 0.21,
+  "neckTension": 0.09,
+  "jowl": 0.12,
+  "cheekLower": 0.13,
   "cheekFill": 0.31,
   "malarPad": 0.24,
   "bridge": 0.23,
@@ -145,7 +134,5 @@ export const alt = preset({
   "gloss": 0.87,
   "lightAngle": -32,
   "lightHeight": 29,
-  "flush": 0.69,
-  "hairShine": 0.87,
-  "spring": 1.06
+  "flush": 0.69
 })

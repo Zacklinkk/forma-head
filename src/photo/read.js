@@ -1,5 +1,7 @@
 // All coordinates in this module use the observed eye spacing as a local
 // scale. This does not infer a person's absolute interpupillary distance.
+import {earWindows}from './ear-locks.js'
+import {browClearance}from './fringe.js'
 import {scalpReading}from './scalp.js'
 import {hairStyles}from '../lib/groom-styles.js'
 import salon from '../lib/groom-detail.json' with {type:'json'}
@@ -44,7 +46,7 @@ export function imagePlane(im,map){
 }
 
 const browSequences=[[[107,66,105,63,70],[55,65,52,53,46]],[[336,296,334,293,300],[285,295,282,283,276]]]
-function readBrow(photo,j){
+export function readBrow(photo,j){
  const {p,sample,pixel,region}=photo,side=j?1:-1
  const [top,low]=browSequences[j]
  const line=top.map((k,i)=>[abs(p[k][0]+p[low[i]][0])*.5,.5*(p[k][1]+p[low[i]][1])])
@@ -60,23 +62,50 @@ function readBrow(photo,j){
    if(kind!==1&&kind!==5&&t>5.)clear.push(lum)
    samples.push([t,lum,kind])
   }
-  const skin=max(42,median(clear,.75)||median(samples.map(t=>t[1]),.87))
-  let sum=0,w=0,lo=0,hi=0,ink=0
-  const center=[]
-  for(let [t,v,k] of samples){
-    const dark=clamp((skin-v)/(skin+18))
-    const valid=k===6?0:k===1?.013:k===5?.05:k===3?1:.12
-    const density=smooth(.105,.48,dark)*valid*exp(-.5*(t/5.26)**2)
-    w+=density;sum+=density*t;ink+=density*dark
-    center.push([t,density])
+  // A skin-to-skin intensity profile, sampled normal to the local brow
+  // strip. The supraorbital shadow is a slope, not a second brow margin.
+  const high=max(42,median(clear,.74)||median(samples.map(t=>t[1]),.87))
+  const under=median(samples.filter(([t,,k])=>t< -4.5&&k===3).map(v=>v[1]),.82)
+  const low=clamp(under||high,.59*high,1.19*high)
+  const curve=samples.map(([t,v,k])=>{
+    const skin=pair(low,high,clamp((t+7)/15))
+    const a=clamp((skin-v)/(skin+12))
+    return k===3?a:k===6||k===1||k===5?0:a*.12
+  })
+  const filtered=curve.map((v,i)=>.46*v+.27*((curve[i-1]??v)+(curve[i+1]??v)))
+  let peak=0,best=0
+  for(let i=1;i<curve.length-1;i++){
+    const score=filtered[i]*exp(-.5*(samples[i][0]/4.35)**2)
+    if(score>best){best=score;peak=i}
+  }
+  const cut=max(.095,.28*filtered[peak])
+  let a=peak,b=peak
+  while(a>1&&max(filtered[a-1],filtered[a-2])>cut)a--
+  while(b<curve.length-2&&max(filtered[b+1],filtered[b+2])>cut)b++
+  let sum=0,w=0,ink=0
+  const weights=[]
+  for(let i=a;i<=b;i++){
+    const t=samples[i][0],v=filtered[i]
+    const weight=smooth(cut*.78,max(cut+.11,.72*filtered[peak]),v)*smooth(.09,.30,v)
+    weights.push(weight)
+    w+=weight;sum+=weight*t;ink+=weight*v
   }
   const mean=sum/max(.15,w)
-  for(const [t,wt] of center){
-    if(t>mean)hi+=(t-mean)*wt
-    else lo+=(mean-t)*wt
+  const edge=q=>{
+    let at=q*w
+    for(let i=0;i<weights.length;i++){
+      if(weights[i]>at)return samples[i+a][0]+.5*(at/weights[i]-.5)
+      at-=weights[i]
+    }
+    return mean
   }
+  // Reject a lock or glasses crossing the chart. Independent percentiles
+  // measure actual upper and lower edges (a first moment forced equality).
+  const reliable=smooth(.14,.31,best)*smooth(34,23,b-a)
+  w*=reliable
   const q=smooth(1.87,6.8,w)
-  breaks.push({x,w,y:y0+q*mean,density:ink/max(.1,w),up:hi*4.11/max(.1,w),down:lo*4.11/max(.1,w)})
+  breaks.push({x,w,y:y0+q*mean,density:ink*reliable/max(.1,w),
+    up:max(.1,(edge(.94)-mean)/.88),down:max(.1,(mean-edge(.06))/.88)})
  }
  const mid=breaks.filter(v=>v.x>17&&v.x<46)
  const density=median(mid.map(t=>t.density))
@@ -107,6 +136,7 @@ function readBrow(photo,j){
 export function readAppearance(photo,opts={}){
  const {isFemale=null}=opts
  const {map,local,color,pixel}=photo
+ const leftEdge=[],rightEdge=[]
  let hair=[],top=[],bottom=[],coverage=0,head=0,accessory=0,frames=0,low=0
  const base=[[],[],[]],shade=[[],[],[]]
  if(map){
@@ -121,7 +151,7 @@ export function readAppearance(photo,opts={}){
     if(v>58&&v<114&&x<57)head++
     if(which===1){
       top.push(v);if(v< -113)low++
-      if(v> -54&&v<82)hair.push(x)
+      if(v> -54&&v<82){hair.push(x);(u<0?leftEdge:rightEdge).push(x)}
       if(v>26&&v<80&&x<48)bottom.push(v)
       if(v>58&&v<114&&x<57)coverage++
       if(j%3===0){
@@ -160,7 +190,13 @@ export function readAppearance(photo,opts={}){
  const topBound=Math.min(bounds[0][1],bounds[1][1])
  const cropped=topBound<(Number.isFinite(high)?Math.min(127,high+5.5):118)
  const croppedLow=Math.max(bounds[2][1],bounds[3][1])> -137
- const metrics={high,end,width,bang,length,visibility,specs,cropped,croppedLow}
+ const endClipped=end<=Math.max(bounds[2][1],bounds[3][1])+10
+ const sideClipped=width>=Math.min(...bounds.map(b=>abs(b[0])))-6
+ // A turn can move the eye centre relative to the whole hairstyle.
+ // Preserve the original outer quantile for the style classifier.
+ const bilateralWidth=leftEdge.length>50&&rightEdge.length>50?
+   .5*(median(leftEdge,.987)+median(rightEdge,.987)):null
+ const metrics={high,end,width,bilateralWidth,earWindows:earWindows(photo),clearance:browClearance(photo),bang,length,visibility,specs,cropped,croppedLow,endClipped,sideClipped}
 
  let haircut=-1
  if(map&&top.length>250&&visibility>.14){
@@ -182,6 +218,7 @@ export function readAppearance(photo,opts={}){
  const fit=ranked[0]
  if(fit&&fit.score>(cropped?.63:.59)&&(!cropped||length>.11||isFemale!==null))haircut=fit.id
 
+ if(Number.isInteger(opts.cut)&&hairStyles[opts.cut])haircut=opts.cut
  const rel=isFinite(high)&&high>90&&width>60
  const hairAdjust={}
  if(rel&&haircut>=0){
@@ -190,7 +227,7 @@ export function readAppearance(photo,opts={}){
    const topGoal=ext?.high??high
    const sideGoal=ext?.width??width
    if(!cropped)hairAdjust.crownVolume=bound((preset.crownVolume||0)+(high-topGoal)/27,-.63,.67)
-   hairAdjust.sideVolume=bound((preset.sideVolume||0)+(width-sideGoal)/24.,-.75,.73)
+   if(!sideClipped)hairAdjust.sideVolume=bound((preset.sideVolume||0)+(width-sideGoal)/24.,-.75,.73)
    if([9,11,17].includes(haircut)){
      const sleek=smooth(129,113,high)*smooth(95,77,width)
      if(sleek>.05){

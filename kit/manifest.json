@@ -8,7 +8,7 @@
       "sha256": "7ed4d65000c392980f0b38c385f34085684e5a7245c6d922044732bedbc2574b"
     },
     "groom.js": {
-      "sha256": "f36f8e15412951963e3b78b09f5702873ef7fbf7675c4458f7ca5951f8f4151f"
+      "sha256": "d1472c061477fca1884ed428cd74efb6dcf6c524a5438671a7d17b9deae5f280"
     },
     "style1.js": {
       "sha256": "18a6357ddf155220188904e7e45f59d7d321378b7f6ad70660d52e4b1651c929"
@@ -31,11 +31,17 @@
     "solver.js": {
       "sha256": "74ca81187285cdfa8be7ca1d27538aaf24e23340d9794a830762965598f29031"
     },
+    "glr.js": {
+      "sha256": "8132a63eff2d2d20204009ef08d1e03f200d67a14768bbfb9265c2fe1c283d22"
+    },
+    "litert.js": {
+      "sha256": "d4e66b2bcf047a5eb44a556399d5cd063cd1f934d24768a8a3c959013764ac6b"
+    },
     "voice.js": {
       "sha256": "5ff3fba57b4c3ca77ddc0ba7a0895037f49f26f1ee28e2148001ca197a0db66c"
     },
     "example.js": {
-      "sha256": "95319cdbe0a8875d563143bb01e0634f1ce2e3c81ba36f09d2fa00ca2d92569f"
+      "sha256": "d8a74f5597894d485cb4395ba3c79595b48193e1a4801cf1182ee4570dd3c980"
     }
   },
   "assets": {
@@ -78,6 +84,11 @@
       "pack": "groom.js",
       "bytes": 3081280,
       "sha256": "4281faf7b182cb3be613b572b52416318246a94da7c52fa8627983bf29e83bdf"
+    },
+    "plates.bin": {
+      "pack": "groom.js",
+      "bytes": 9051080,
+      "sha256": "98570c1f300f0fb45dac1ba0a396f519105315d0876885ea111670381989ae71"
     },
     "style1.bin": {
       "pack": "style1.js",
@@ -129,6 +140,26 @@
       "bytes": 1653678,
       "sha256": "c0447c466c08a6735f175f25ccaaead8c3fd0b4bf753cad6eafdfa4a2dc82702"
     },
+    "glr.bin": {
+      "pack": "glr.js",
+      "bytes": 30950394,
+      "sha256": "f25a88f071b65f4749fccdc9719388542e648e1ae77fe7cf27c1c35a501b5a57"
+    },
+    "litert.bin": {
+      "pack": "litert.js",
+      "bytes": 3058475,
+      "sha256": "225e437c6f898da05dd0060818c3f6fad0859089baa827f5b80bd26ec08da9af"
+    },
+    "gnm.bin": {
+      "pack": "litert.js",
+      "bytes": 1020773,
+      "sha256": "332a3623212cde78313b8dbec43adc437c36522322fb722a6a1c3fb28d0c5acb"
+    },
+    "transfer.bin": {
+      "pack": "litert.js",
+      "bytes": 478446,
+      "sha256": "c177962914adfdd62ceaee28c8e773eeecfeed182bbef25b550d16f191668eec"
+    },
     "hello.mp3": {
       "pack": "voice.js",
       "bytes": 81452,
@@ -171,23 +202,23 @@
     },
     "portrait.webp": {
       "pack": "example.js",
-      "bytes": 110976,
-      "sha256": "5e2fa89a637a3389c6333ff6ca3db632b0d2593a38f3cfa882d6b463ff2abed6"
+      "bytes": 111290,
+      "sha256": "487787b9f5bc1a07244c0bfd0c89192d2a686ba07f9766e0e1e512970ab32754"
     },
     "example.jpg": {
       "pack": "example.js",
-      "bytes": 147258,
-      "sha256": "83d0d4437a082b6b7f9cfea2362e066c96b12fd133d3b8c24fd3ae200e73fb05"
+      "bytes": 117963,
+      "sha256": "8931fa4a400974493edc65c8451872d0dacaff7e3bd241674ccdd2df1b0b517d"
     },
     "side-a.jpg": {
       "pack": "example.js",
-      "bytes": 143459,
-      "sha256": "f0fc83b7c6a89612a2b5fd4ee89c3858f8231840a0712042ea536fd4de7fefd5"
+      "bytes": 116868,
+      "sha256": "7aef90ae015ed229add15c64701479b6a78213ab2207e59cc675240fe302fa1a"
     },
     "side-b.jpg": {
       "pack": "example.js",
-      "bytes": 157427,
-      "sha256": "d952abafe66a670bc2ad82ea98f5972d1bd5bba09af1fca2156428227b9fa9d6"
+      "bytes": 126195,
+      "sha256": "0b214b7f24176f08c0d0b8c84d1954c834af3e213a4ed1afcca8c51841c6556a"
     }
   }
 }

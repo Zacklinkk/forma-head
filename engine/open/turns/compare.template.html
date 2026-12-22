@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>相形 Forma · 九款发型对照</title>
+<style>
+:root{--ink:#141d25;--muted:#576875;--tone:#0f6362;--line:#d6dfe3;--paper:#f7f8f7;--warm:#f1f4f3;--card:#e1e8f0}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+button,a{color:inherit;cursor:pointer;text-decoration:none;font:inherit}
+button{border:none;background:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #008783;outline-offset:4px}
+a:hover{text-decoration:underline}
+h1,h2,p,figure{margin:0}
+main,header>div,footer{max-width:1504px;margin:auto;padding-inline:clamp(18px,4.3vw,76px)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>div,.line,.details,.switch,.counter,nav,.tag,.actions,.title{display:flex;align-items:center}
+header>div{height:64px;gap:17px}
+header strong{font-size:22px;letter-spacing:-.8px}
+.logo{display:inline-grid;width:32px;height:32px;place-items:center}
+.logo i{grid-area:1/1;display:block;width:22px;height:30px;border:1.7px solid currentColor;border-radius:50%}
+.logo i:first-child{transform:translateX(-4px) rotate(-18deg)}
+.logo i:last-child{transform:translateX(4px) rotate(18deg)}
+section small,.sub,footer,.tag,.counter,.note{font-size:13px;color:var(--muted)}
+header .sub{padding-left:19px;border-left:1px solid var(--line)}
+header .right{margin-left:auto;color:var(--tone);font-size:14px}
+.title{margin:28px 0 16px;gap:22px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:clamp(27px,2.6vw,40px);letter-spacing:-.045em;line-height:1.32}
+.title>p{color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin:20px 0 30px}
+nav button{min-width:0;display:flex;align-items:center;padding:0;gap:9px;white-space:nowrap;font-size:clamp(12px,1vw,15px);font-weight:550;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white;transition:100ms}
+nav img{width:clamp(36px,3.28vw,54px);aspect-ratio:.87;object-fit:cover}
+nav button[data-on]{background:#153a3d;color:white;border-color:#153a3d}
+nav button:hover{box-shadow:0 0 0 1px #153a3d}
+.line,.details{justify-content:space-between;gap:12px}
+.details{margin-bottom:14px}
+h2{font-size:22px;line-height:1.45;font-weight:720;letter-spacing:-.02em}
+.details .counter{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;font-variant-numeric:tabular-nums}
+.counter button{width:34px;height:34px;font-size:18px;line-height:1}
+.counter span{padding:0 6px}
+.actions{gap:14px}
+.actions .sub{color:var(--muted)}
+.switch{border:1px solid var(--line);background:#e9eeef;padding:3px;border-radius:10px;gap:4px}
+.switch button{padding:5px 12px;border-radius:7px;font-size:14px;color:var(--muted)}
+.switch button[data-on]{background:white;color:var(--ink);font-weight:620;box-shadow:0 1px 4px #1118201a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article{min-width:0}
+.line{font-size:15px;padding:0 0 10px}
+.line b{font-weight:640}
+.line button{padding:0 2px;color:var(--tone);font-size:13px}
+figure{background:var(--card);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px;overflow:hidden;aspect-ratio:2.34}
+figure button{width:100%;height:100%;overflow:hidden;display:block;position:relative;padding:0;border-radius:0;cursor:zoom-in}
+figure.single button{grid-column:span 3}
+figure button:focus-visible{outline-offset:-3px}
+figure button:hover:after{content:'↗';position:absolute;top:10px;right:10px;background:#fff;border-radius:100px;width:26px;height:26px;color:var(--ink)}
+figure img{display:block;width:100%;height:100%;object-fit:contain}
+figure button+button{border-left:1px solid #ffffff75}
+.captions{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:12px;letter-spacing:.07em;color:var(--muted);margin:8px 0}
+.callout{margin:18px 0 14px;background:#e8efec;border-radius:13px;padding:18px 22px;display:flex;gap:22px;align-items:center;justify-content:space-between}
+.callout b{color:#123f42;white-space:nowrap}
+.callout p{color:#31484c;margin-top:4px;font-size:14px}
+.launch{font-weight:570;color:#fff;background:var(--ink);padding:10px 17px;border-radius:9px;white-space:nowrap;font-size:14px;text-align:center}
+.launch:hover{background:#0a5053;text-decoration:none}
+.note{margin:10px 0 22px;display:flex;justify-content:space-between;gap:20px;align-items:start}
+.note a{color:var(--tone)}
+hr{height:1px;border:none;background:var(--line);margin:23px 0 17px}
+footer{padding-bottom:34px}
+dialog{border:none;padding:0;background:#121921;border-radius:13px;color:#f8fafc;max-width:min(96vw,1920px);max-height:96vh}
+dialog::backdrop{background:rgba(6,11,18,.86)}
+dialog img{display:block;max-width:94vw;max-height:83vh;margin:auto}
+dialog .line{gap:24px;padding:12px 18px;margin:0}
+dialog .line button{color:white;font-size:15px}
+@media(max-width:1220px){nav{display:flex;overflow-x:auto;scrollbar-width:thin;padding-block:3px}nav button{min-width:max-content;padding-right:10px;font-size:13px}.actions .sub{display:none}}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:13px}.details,.callout,.note{align-items:flex-start;flex-direction:column}.switch{width:100%;justify-content:space-between;gap:1px}.switch button{flex:1;padding:6px 3px;font-size:13px;white-space:nowrap}.details>div{width:100%}.title{gap:9px}.title p{font-size:14px}nav{margin:12px 0 18px}header>div{gap:10px;height:56px}header .sub{display:none}.callout{gap:12px;padding:16px}.launch{display:block;width:100%}.note{gap:8px}figure{border-radius:10px}.line{font-size:14px}.actions{justify-content:space-between}}
+figure.auto{aspect-ratio:1.6}
+.captions span:only-child{grid-column:span 3}
+details{font-size:13px;color:var(--muted);line-height:1.65;border-top:1px solid #253f4720;padding:13px 0}
+summary{cursor:pointer;color:var(--ink);width:fit-content}
+details p{max-width:78ch}
+.report{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(225px,1fr);gap:30px;background:#fff;padding:18px;border-radius:15px;margin-top:14px;align-items:center}
+#areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
+#areas canvas{width:100%;display:block;background:#f5f7f8;border-radius:9px;margin-bottom:5px}
+.report button{background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 13px;font:inherit}
+.report button[aria-pressed=true]{background:#193e41;color:white;border-color:#193e41}
+.legend{display:grid;grid-template-columns:auto auto;gap:8px;margin:17px 0;color:var(--ink)}
+.legend i{display:inline-block;width:10px;height:10px;vertical-align:0;margin-right:7px;border-radius:3px}
+.report p{margin:8px 0}
+@media(max-width:800px){.report{padding:10px;grid-template-columns:minmax(0,1fr);gap:13px}.report aside{grid-row:1}#areas{gap:4px;font-size:11px}.legend{margin:12px 0}}
+#metrics{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+@media(max-width:560px){.switch button{font-size:12px;min-width:0}.switch{padding:3px}.details{gap:7px}.switch button:first-child{flex:1.26}}
+@media(max-width:1090px){.switch button{padding-inline:8px}.actions{gap:7px}}
+@media(max-width:900px){.switch button{padding-inline:3px}.switch{flex-wrap:wrap}}
+@media(max-width:570px){.switch{display:grid;grid-template-columns:repeat(3,1fr)}.line{gap:8px}.line b{font-size:13px}}
+#strand[hidden]{display:none}
+#strand{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2.6vw,44px);background:white;padding:20px 26px;border-radius:16px;margin:16px 0}
+#strand h3{font-size:18px;line-height:1.45;margin:0 0 8px}
+#strand p{font-size:13px;color:var(--muted)}
+#strand table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#strand th,#strand td{text-align:right;border-bottom:1px solid #e4ebed;padding:6px 0;font-weight:400}
+#strand th{color:var(--muted);font-size:13px}
+#strand th:first-child,#strand td:first-child{text-align:left}
+#strand td.changed{color:#05635e;font-weight:640}
+#strand .two{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:6px}
+#strand .two button{font-size:13px;color:var(--muted);padding:0;cursor:zoom-in}
+#strand img{width:100%;display:block;border-radius:10px;margin-top:5px}
+@media(max-width:1000px){#strand{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:15px}#strand>div:first-child{grid-column:span 2}}
+@media(max-width:660px){#strand{grid-template-columns:minmax(0,1fr)}#strand>div:first-child{grid-column:span 1}}
+</style>
+</head>
+<body>
+<header><div><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><strong>Forma</strong><span class="sub">相形　/　发型工作室</span><a class="right" href="https://github.com/Zacklinkk/forma-head/releases/tag/v7.9.0" target="_blank" rel="noopener">获取编辑器 ↗</a></div></header>
+<main>
+<div class="title"><h1>从三视图到发束</h1><p>九种造型。先看同一头模的发束走向，再用正面图试试照片捏脸。</p></div>
+<nav aria-label="选择发型" id="cuts"></nav>
+<section>
+<div class="details"><div class="actions"><div class="counter"><button aria-label="上一款" id="prev">‹</button><span id="idx"></span><button aria-label="下一款" id="next">›</button></div><h2 id="name"></h2></div><div class="actions"><span class="sub">对照</span><div class="switch" id="switch"></div></div></div>
+<div class="grid">
+<article><div class="line"><b id="label"></b><button id="save"></button></div><figure id="reference"></figure><div class="captions" id="cap1"></div></article>
+<article><div class="line"><b id="actual"></b><button id="view">放大正面 ↗</button></div><figure id="result"></figure><div class="captions" id="cap2"></div></article>
+</div>
+<div class="callout"><div><b id="lead"></b><p id="msg"></p></div><a id="go" class="launch" target="_blank" rel="noopener">在编辑器中调整 ↗</a></div>
+<div id="strand" hidden>
+ <div><h3>自动拟合调了哪些发束？</h3>
+ <p>两张预览来自照片面板。头模和相机不动，只切换表中的发束选项。点图放大，比较发缝、耳侧和发顶。</p><p id="strand-note"></p></div>
+ <div class="two"></div>
+ <table aria-label="照片匹配的发束参数"><thead><tr><th>调节项</th><th>预设</th><th>匹配后</th></tr></thead><tbody></tbody></table>
+</div>
+<details id="measure"><summary>查看预设与设计稿的轮廓差异　·　切换 7.8 与 7.9</summary>
+<div class="report">
+<div id="areas" aria-live="polite"></div>
+<aside>
+<div role="group" aria-label="要与设计稿对照的版本">
+<button id="previous" type="button" aria-pressed="false">Forma 7.8</button>
+<button id="recent" type="button" aria-pressed="true">Forma 7.9</button>
+</div>
+<div class="legend">
+<span><i style="background:#25484e"></i>两者重合</span><span><i style="background:#42b5aa"></i>模型多出</span>
+<span><i style="background:#e39452"></i>模型缺少</span><span><i style="background:#dbe0e5"></i>不计分</span>
+</div>
+<p id="metrics"></p>
+<p>把标准预设和设计稿分别对齐，测量深色区域的交集与并集之比（IoU）。越接近 1，轮廓重合越多。图中排除了部分眉眼和画面外的区域。</p>
+<p>这里比较的是预设，照片拟合会另外改变脸形。分数受透视、发色、肩线和裁切影响，无法衡量发丝走向或人物相似度。</p>
+</aside></div></details>
+<div class="note"><p id="hint"></p><p>请把 <a href="https://github.com/Zacklinkk/forma-head/releases/download/v7.9.0/Forma.html" target="_blank" rel="noopener">Forma.html</a> 与本页放在同一目录，再打开编辑器。</p></div>
+</section>
+</main>
+<footer><hr>Forma 7.9　·　参考图由 AI 生成。模型画面由浏览器直接渲染，未用生图修饰。按 ← 或 → 切换发型，点击图片查看大图。</footer>
+<dialog id="modal"><div class="line"><span id="expanded"></span><button id="close">关闭　×</button></div><img id="full" alt=""></dialog>
+<script type="application/json" id="library">__MEDIA__</script>
+<script>
+const $=id=>document.getElementById(id)
+const items=JSON.parse($('library').textContent)
+$('library').remove()
+const titles=['理想三视图','改版前','引导线','其他角度','照片拟合']
+const modes=['造型参考　·　AI 生成','原版　·　Forma 7.8','发束轨迹　·　实时引导线','另一侧与头顶　·　模型渲染','原始三视图　·　只取正面输入']
+const tips=['参考图的三个视角由生成模型绘制，局部可能不一致。模型按同一套三维发束旋转。','两版使用各自的女性基底，相机取景相同。7.9 也调整了眉形、下颌和上衣长度。','青色向橙色表示从发根到发梢。这里只显示选取的引导线，方便看清分组。','这几个角度没有参与三视图轮廓校正，用于检查另一侧的露耳、分线和肩颈衔接。','点击「用正面图重新拟合」把左图的正面一格交给编辑器。基底、发型和眉形自动选择。设计稿参与过发型调整，仅用于演示。']
+if(items.every(i=>i.applied?.length===3)){
+ titles.push('拟合后三视图')
+ modes.push('AI 设计稿　·　仅正面参与拟合')
+ tips.push('右侧三张图由同一个拟合后的模型转动所得。侧面、背面没有送入照片窗口。遮挡部分由预设和头形补足。')
+}
+const base=['正面','侧面','背面'],extra=['左前 45°','俯视','右前 45°']
+let state=Math.max(0,items.findIndex(v=>v.id===Number(location.hash.slice(1)))),mode=0
+function button(parent,txt,action){
+ const b=document.createElement('button')
+ b.textContent=txt;b.onclick=action
+ parent.append(b);return b
+}
+function img(src,alt){const e=new Image();e.alt=alt;e.src=src;return e}
+items.forEach((item,k)=>{const b=button($('cuts'),item.title,()=>{state=k;render()});b.prepend(img(item.icon,''))})
+titles.forEach((t,i)=>button($('switch'),t,()=>{mode=i;render()}))
+function active(parent,sel){[...parent.children].forEach((b,i)=>{b.toggleAttribute('data-on',i===sel);b.setAttribute('aria-pressed',i===sel)})}
+function zoom(file,name){$('full').src=file;$('full').alt=name;$('expanded').textContent=name;$('modal').showModal()}
+function fill(holder,caption,files,texts,title){
+ const e=$(holder),t=$(caption)
+ e.replaceChildren();t.replaceChildren();e.classList.toggle('single',files.length===1)
+ for(let i=0;i<files.length;i++){
+    const n=title+'　'+(files.length===1&&texts.length===3?'三视图':texts[i])
+    const b=button(e,'',()=>zoom(files[i],n))
+    b.append(img(files[i],n))
+ }
+ texts.forEach(x=>{const s=document.createElement('span');s.textContent=x;t.append(s)})
+}
+function lockProof(item){
+ const root=$('strand'),pair=root.querySelector('.two'),body=root.querySelector('tbody')
+ pair.replaceChildren();body.replaceChildren()
+ root.hidden=mode!==5||!item.locks
+ if(root.hidden)return
+ const {pics,values}=item.locks
+ pics.forEach((src,j)=>{
+    const label=j?'开启匹配':'关闭匹配'
+    const caption=item.title+'　'+label
+    button(pair,label,()=>zoom(src,caption)).append(img(src,caption))
+ })
+ const moved=values.filter(v=>v.initial!==v.current).length
+ $('strand-note').textContent=moved?'本例有 '+moved+' 项偏离预设，用绿色标出。数值对应编辑器滑杆。':'照片中的发束已接近预设，可测项保持原值。'
+ for(const row of values){
+   const tr=body.insertRow()
+   tr.insertCell().textContent=row.name
+   tr.insertCell().textContent=row.initial
+   const actual=tr.insertCell()
+   actual.textContent=row.current
+   if(row.initial!==row.current)actual.className='changed'
+ }
+}
+let edition=1
+function chart(){
+ const item=items[state]
+ $('previous').setAttribute('aria-pressed',edition===0)
+ $('recent').setAttribute('aria-pressed',edition===1)
+ const grid=$('areas')
+ grid.replaceChildren()
+ if(!$('measure').open)return
+ const [w,h]=item.size
+ const colors=[null,[37,72,78],[66,181,170],[227,148,82],[219,224,229]]
+ for(let i=0;i<3;i++){
+   const box=document.createElement('div'),can=document.createElement('canvas')
+   can.width=w;can.height=h
+   const g=can.getContext('2d'),pixels=g.createImageData(w,h)
+   let n=0,both=0,either=0
+   for(const entry of item.outline[edition][i]){
+     const kind=entry&7,len=entry>>3,end=n+len,c=colors[kind]
+     if(kind===1)both+=len
+     if(kind>0&&kind<4)either+=len
+     if(c)for(;n<end;n++){
+        pixels.data[4*n]=c[0];pixels.data[4*n+1]=c[1];pixels.data[4*n+2]=c[2];pixels.data[4*n+3]=255
+     }
+     n=end
+   }
+   const rate=(both/Math.max(1,either)).toFixed(4)
+   if(n!==w*h||Math.abs(+rate-item.score[edition][i])>.00011)throw Error('Incomplete plot')
+   g.putImageData(pixels,0,0)
+   can.dataset.score=rate
+   can.setAttribute('role','img')
+   can.setAttribute('aria-label',item.title+' '+base[i]+' 轮廓重合度 '+rate)
+   box.append(can,base[i]+'　'+Number(rate).toFixed(2));grid.append(box)
+ }
+}
+$('measure').ontoggle=chart
+$('previous').onclick=()=>{edition=0;chart()}
+$('recent').onclick=()=>{edition=1;chart()}
+function render(){
+ const item=items[state],title=item.title
+ active($('cuts'),state);active($('switch'),mode)
+ const b=$('cuts').children[state],p=$('cuts')
+ if(b.offsetLeft+b.offsetWidth-p.offsetLeft>p.scrollLeft+p.clientWidth||b.offsetLeft-p.offsetLeft<p.scrollLeft)p.scrollLeft=b.offsetLeft-p.offsetLeft-26
+ $('idx').textContent='0'+(state+1)+' / 09'
+ $('name').textContent=title
+ $('hint').textContent=tips[mode]
+ $('lead').textContent=item.lead
+ $('msg').textContent=item.tip
+ $('label').textContent=modes[mode]
+ const auto=mode===4,applied=mode===5,replay=auto||applied
+ lockProof(item)
+ $('go').href='./Forma.html#'+(replay?'sample=':'cut=')+item.id
+ $('go').textContent=replay?'用正面图重新拟合 ↗':'在编辑器中调整 ↗'
+ $('metrics').textContent='7.8 → 7.9　'+base.map((v,j)=>v+' '+item.score.map(row=>row[j].toFixed(2)).join(' → ')).join('　')
+ if(replay){
+   $('lead').textContent=applied?'已应用到三维模型':'单张正面照的自动结果'
+   $('msg').textContent=item.details.base+'　/　'+item.details.detected+'　/　'+item.details.auxiliary
+ }
+ $('result').classList.toggle('auto',auto)
+ $('view').textContent=auto?'放大截图 ↗':'放大正面 ↗'
+ $('actual').textContent=auto?'照片捏脸　·　实际网页截图':applied?'自动拟合　·　三维实渲':'三维模型　·　Forma 7.9'
+ const lhs=[ [item.ideal],item.old,item.guides,item.more,[item.ideal],[item.ideal] ][mode]
+ const rhs=auto?[item.fit]:applied?item.applied:item.new
+ const tags=mode===3?extra:base
+ fill('reference','cap1',lhs,tags,title+'　'+titles[mode])
+ fill('result','cap2',rhs,auto?['左侧输入 · 右侧自动拟合']:base,title+(applied?'　自动拟合':'　7.9'))
+ $('save').textContent=replay?'下载正面图 ↓':mode===0?'下载原图 ↓':'放大查看 ↗'
+ $('save').onclick=async()=>{
+   if(mode!==0&&!replay)return zoom(lhs[0],title+'　'+titles[mode]+'　'+tags[0])
+   const a=document.createElement('a')
+   if(replay){
+     const pic=img(item.ideal,'')
+     await pic.decode()
+     const c=document.createElement('canvas')
+     c.width=[9,17].includes(item.id)?582:627
+     c.height=pic.naturalHeight
+     c.getContext('2d').drawImage(pic,0,0)
+     a.href=c.toDataURL('image/png');a.download='front.png'
+   }else{
+     a.href=item.ideal;a.download=title+'-三视图.png'
+   }
+   a.click()
+ }
+ $('view').onclick=()=>auto?zoom(item.fit,title+'　网页拟合结果'):zoom(rhs[0],title+(applied?'　自动拟合正面':'　7.9 正面'))
+ chart()
+ document.title=title+' · 相形 Forma'
+ history.replaceState(null,'','#'+item.id)
+}
+function step(n){state=(state+n+items.length)%items.length;render()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('close').onclick=()=>$('modal').close()
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
+addEventListener('keydown',e=>{if($('modal').open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)})
+render()
+</script>
+</body>
+</html>

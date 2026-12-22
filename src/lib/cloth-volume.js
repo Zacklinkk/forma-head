@@ -2,7 +2,7 @@ import * as T from 'three'
 // Orthographic front and back envelopes in the moving shirt's frame.
 // RG8 is linearly filterable on every WebGL2 implementation. The CPU
 // samples the same texel centres as the vertex, pick and guide passes.
-const DX=3,DY=3,origin=81,W=181,H=97,N=2*W,offset=55,step=.875
+const DX=3,DY=3,origin=81,W=181,H=163,N=2*W,offset=55,step=.875
 const {min,max,floor,ceil}=Math
 export function clothVolume(index){
  const dist=new Float32Array(H*N),tmp=new Float32Array(H*N)
@@ -39,7 +39,7 @@ export function clothVolume(index){
    // A lock approaches tangency before it reaches the cloth. Extrapolating
    // the supporting surface with bounded slopes also closes small sampling
    // holes at the silhouette. Keep each side independent near the clavicle.
-   const slope=1.49*DY,side=1.22*DX
+   const slope=2.35*DY,side=1.22*DX
    for(let p=dist.length-N-1;p>=0;p--)dist[p]=max(dist[p],dist[p+N]-slope)
    for(let p=N;p<dist.length;p++)dist[p]=max(dist[p],dist[p-N]-.63*DY)
    for(let k=0;k<dist.length;k+=N){
@@ -71,11 +71,11 @@ export const shoulderVS=`
     world=mix(world,natural,w);
     float down=-world.y;
     if(down<=85.)return;
-    vec2 at=vec2(world.x/3.+90.5,(down-81.)/3.+.5)/vec2(181.,97.);
+    vec2 at=vec2(world.x/3.+90.5,(down-81.)/3.+.5)/vec2(${W}.,${H}.);
     vec2 edge=texture2D(clothProfile,at).rg*223.125-55.;
     float signZ=side<1.5?1.:-1.;
     float push=(side<1.5?edge.x:edge.y)+5.35-signZ*(world.z+94.);
-    float weight=smoothstep(85.,129.,down);
+    float weight=smoothstep(99.,135.,down);
     world.z+=signZ*weight*.5*(push+sqrt(push*push+48.));
  }
 `

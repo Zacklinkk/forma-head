@@ -14,7 +14,7 @@ await run('qa/editor.html',async page=>{
       a.flags.live=false
       if(change){
         a.flags.specs=false
-        Object.assign(a.values,{smile:.18,chinRound:.3,chinWidth:.15,bridge:.28,eyeSize:.28,slant:-.16,browThick:.2,alar:-.18,lashLength:-.22,mouthWidth:.12,lightAngle:-34})
+        Object.assign(a.values,{smile:.21,chinRound:.61,chinWidth:-.12,jawEdge:.26,bridge:.28,eyeSize:.28,slant:-.16,browThick:-.30,browDensity:-.21,alar:-.18,lashLength:-.22,mouthWidth:.12,lightAngle:-34})
         await s.useHair(a.values.cutStyle)
       }
       Object.assign(s.cam,{yaw,pitch:0,zoom:1.15,panY:8,panX:0})

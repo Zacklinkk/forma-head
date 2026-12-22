@@ -2,7 +2,8 @@ import {getRegion}from '../photo/model.js'
 import {clamp}from '../rig.js'
 import {fit,inspect}from '../photo/solver.js'
 import {finishField}from '../photo/strategy.js'
-import {mergedVolume}from '../photo/field.js'
+import {mergedVolume,fieldBasis}from '../photo/field.js'
+import {supportDepth,supportWeight}from '../photo/gnm-depth.js'
 import {fitAnisotropicSet,anisotropicMergedVolume}from './aniso-multiview.js'
 import {refineWithLateralSilhouette,stageVertexEvaluator}from './profile-tangent-solver.js'
 import {guardSolution}from './mesh-guard.js'
@@ -57,7 +58,7 @@ export function fitSet(model,images,old,opts){
 }
 
 // Unified multi-view 3D RBF volume + lateral ray-tangent silhouette refinement + triangle-fold & expression safety guard
-export function solveMultiViewVolume(stage,model,q,images,old,enabled,asymmetry,precise,brushes=[]){
+export function solveMultiViewVolume(stage,model,q,images,old,enabled,asymmetry,precise,brushes=[],depthEnabled=false){
  let warp
  if(q.merged?.n>1&&precise){
    warp=anisotropicMergedVolume(model,q,enabled,asymmetry,q.merged.oblique?{xyFieldGain:.23,zFieldGain:.28,latFieldGain:.20}:{})
@@ -87,6 +88,27 @@ export function solveMultiViewVolume(stage,model,q,images,old,enabled,asymmetry,
    }
  }
 
+ // The reference shape is neutral. Only its shared depth can enter the
+ // local field. A measured lateral silhouette or manual mark takes priority.
+ q.surfaceDepth=null
+ if(stage&&depthEnabled&&precise&&!manual&&latIdx<0&&!brushes.length&&enabled.slice(0,4).every(Boolean)){
+   const guide=images[0]?.gnmGuide,ref=guide?.support,shape=guide?.features?.head
+   const suitable=images.every(im=>!im.synthetic&&!im.profile&&Math.abs(im.pose?.yaw||0)<55)
+   if(suitable&&ref&&supportWeight(ref.population,shape)>.015){
+     const getVertices=stageVertexEvaluator(stage)
+     if(getVertices){
+       const rest=stage.meshes.skin.userData.rig.rest
+       const vertices=getVertices({...old,...q.solution,character:warp})
+       const angle=Math.max(0,...images.slice(1).map(im=>Math.abs(im.pose?.yaw||0)))
+       const depth=supportDepth({ref,shape,confidence:guide.confidence,rest,vertices,
+         field:fieldBasis(),warp,asymmetry:asymmetry&&images.length>1,gain:1-.42*clamp(angle/45)})
+       if(depth){
+         warp=depth.warp
+         q.surfaceDepth={weight:depth.weight,count:depth.n}
+       }
+     }
+   }
+ }
  // Enforce static triangle fold guard, bone support clearance, and blink/jaw expression motionGuard
  if(stage){
    q.volume=warp
@@ -94,6 +116,10 @@ export function solveMultiViewVolume(stage,model,q,images,old,enabled,asymmetry,
    const guarded=guardSolution(stage,old,q.solution,warp,brushes)
    Object.assign(q.solution,guarded.values)
    warp=guarded.warp
+   if(q.surfaceDepth){
+     if(!guarded.warpScale||!warp)q.surfaceDepth=null
+     else q.surfaceDepth.weight*=guarded.warpScale
+   }
    if(guarded.ctrlScale<1||guarded.warpScale<1||guarded.lidScale<1)q.profileSilhouette=null
    q.meshGuard={warpScale:guarded.warpScale,ctrlScale:guarded.ctrlScale,lidScale:guarded.lidScale,checks:guarded.checks}
  }

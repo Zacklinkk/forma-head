@@ -9,6 +9,6 @@ export function onShoulder(q,x,y,z,restY,zone,cloth){
  if(t<=85)return q
  const sign=zone<1.5?1:-1
  const push=cloth.depth(q.x,t,zone>=1.5)+5.35-sign*(q.z+94.)
- q.z+=sign*smooth(85,129,t)*.5*(push+Math.sqrt(push*push+48.))
+ q.z+=sign*smooth(99,135,t)*.5*(push+Math.sqrt(push*push+48.))
  return q
 }

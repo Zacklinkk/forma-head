@@ -203,14 +203,32 @@ export function regress(m,X){
  const detail=decodePose(m.detail,X)
  return primary.map((v,i)=>v+a*(detail[i]-v))
 }
+// Shared with the held-out test of the installed, quantized operator.
+// A smaller control error need not improve the final surface. Apply a
+// partial residual and leave the visible dimensions to the projection fit.
+export function adjustEstimate(keys,y,reference){
+ if(!reference?.operator||!(reference.confidence>=.18))return y
+ const row={...reference.features,base:y.slice(0,keys.length+1)}
+ const delta=regress(reference.operator,row)
+ if(delta.length!==keys.length+1||!delta.every(Number.isFinite))return y
+ for(let j=0;j<delta.length;j++){
+   const key=keys[j]
+   const trust=j===keys.length?1:/^(bridge|tip|lipDepth|mentalPad|eyeDepth|chinOut)$/.test(key)?.68:.42
+   y[j]+=max(-.42,min(.42,delta[j]))*reference.confidence*trust
+ }
+ return y
+}
+
 export function estimate(m,im){
  if(!m||!im||im.profile||im.synthetic||im.excluded?.strokes?.length)return null
  const old=calculated.get(im)
- if(old&&old.map===m)return old.data
+ if(old&&old.map===m&&old.reference===im.gnmGuide)return old.data
  const x=measurements(m,im)
  if(!x)return null
  const y=regress(m,x)
  if(!y.every(Number.isFinite))return null
+ const reference=im.gnmGuide
+ adjustEstimate(m.keys,y,reference)
  // The public estimator also predicts the source rig preset. Remove this
  // scalar before indexing the editable surface field.
  const styleMix=m.styleIndex===m.keys.length?y.splice(m.styleIndex,1)[0]:undefined
@@ -227,6 +245,6 @@ export function estimate(m,im){
  }
  for(let i=nk;i<y.length;i+=3)coeff.push(y.slice(i,i+3).map(x=>min(3,max(-3,x))))
  const data={values,styleMix,warp:{coeff,nodes:m.nodes,radius:m.radius},overflow:sqrt(clipped/nk)}
- calculated.set(im,{map:m,data})
+ calculated.set(im,{map:m,data,reference})
  return data
 }

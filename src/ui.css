@@ -394,3 +394,37 @@ dialog.lift-sheet .title{display:flex;justify-content:space-between;align-items:
  .lift-foot p{font-size:.78rem;line-height:1.55}
  .lift-foot .secondary{padding:0 10px;height:35px;font-size:.79rem}
 }
+
+/* Live design checks. Both rows use the original 4:5 portrait window. */
+button.open-turns{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:9px;font-size:.92rem}
+dialog.turn-sheet{width:min(96vw,1160px,165dvh);max-width:96vw;padding:20px 22px}
+dialog.turn-sheet.paired-turns{width:min(96vw,1030px,max(600px,calc(111dvh - 207px)))}
+.turn-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:11px 0 14px;flex-wrap:wrap}
+.turn-toolbar label{display:flex;white-space:nowrap;flex-shrink:0;align-items:center;gap:9px;color:var(--muted);font-size:.89rem}
+.turn-toolbar select{appearance:auto;width:auto;min-width:8em;padding:6px 9px;border-radius:9px;border:1px solid var(--stroke);background:var(--pale);color:var(--ink);cursor:pointer}
+.turn-toolbar select:disabled{opacity:.55}
+.turn-toolbar .segments{margin:0;min-width:min(345px,100%)}
+.turn-slide{display:flex;align-items:center;gap:17px;justify-content:center;font-size:.89rem;color:var(--muted);margin:13px auto 0;width:min(700px,100%);white-space:nowrap}
+.turn-slide[hidden]{display:none}
+.turn-slide input[type=range]:not(#seek){flex:1;width:50%;min-width:65px;height:31px;accent-color:#196d61;background:linear-gradient(90deg,#196d61 0 var(--wipe-position,50%),#dfe3eb var(--wipe-position,50%) 100%) 50% 50%/100% 4px no-repeat}
+.turn-slide input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:white;border-radius:50%;border:2px solid #196d61;box-shadow:0 1px 3px #0013682b}
+.turn-slide input::-moz-range-thumb{width:16px;height:16px;background:white;border-radius:50%;border:2px solid #196d61}
+.turn-slide input:focus-visible{outline:2px solid var(--muted);outline-offset:4px}
+.turn-slide b{color:var(--ink);font-weight:560}
+.turn-sheet .lift-frames canvas{aspect-ratio:512/640}
+.wipe-turns .lift-frames canvas{cursor:ew-resize;touch-action:pan-y;user-select:none}
+.paired-turns .lift-frames canvas{aspect-ratio:512/1292}
+.turn-sheet .lift-frames span{padding:8px 0;font-size:.91rem;font-weight:540}
+.turn-sheet .lift-foot{margin-top:13px}
+.turn-sheet .lift-foot p{color:var(--muted);font-size:.88rem;line-height:1.52}
+@media(max-width:690px),(max-height:495px){
+ dialog.turn-sheet{width:97vw;padding:13px 11px;border-radius:15px}
+ .turn-toolbar{gap:8px;margin:7px 0 10px}
+ .turn-toolbar .segments{flex:1;margin:0;min-width:min(296px,100%)}
+ .turn-slide{gap:9px;font-size:.78rem;margin-top:9px}
+ .turn-toolbar .segments button:first-child{flex-grow:1}
+ .turn-toolbar label,.turn-sheet .lift-foot p{font-size:.79rem}
+ .turn-toolbar select{padding:4px 8px}
+ .turn-sheet .lift-frames span{font-size:.8rem;padding:6px 0}
+ .turn-sheet .lift-foot{align-items:center;gap:11px}
+}

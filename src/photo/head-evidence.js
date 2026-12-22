@@ -18,7 +18,12 @@ export function facialSpans(p,yaw,pitch){
    return Math.abs(plane.p[i][d]-plane.p[j][d])*(d?c/t:1.)
  })
 }
-export function hairSectors(s){
+// Sample the visible hairline separately from the outer edge of a groom.
+// A covered sector without a reliable inner boundary has no skin sample.
+export function innerSectors(s){
+ return hairSectors(s,'inner')
+}
+export function hairSectors(s,field='end'){
  if(!s?.rays)return []
  const samples=Object.fromEntries(s.rays.map(q=>[q.dir,q]))
  return [[0,14],[16,28],[30,42],[44,54],[56,66],[68,78]].map(([a,b])=>{
@@ -26,8 +31,10 @@ export function hairSectors(s){
    for(let i=a;i<=b;i+=2){
      let r=samples[i],l=samples[-i]
      if(!r||!l||r.covered<2||l.covered<2)continue
-     if(Math.abs(l.end-r.end)>32)continue
-     v.push((r.end+l.end)*.5)
+     const x=l[field],y=r[field]
+     if(!Number.isFinite(x)||!Number.isFinite(y)||x<41||y<41)continue
+     if(Math.abs(x-y)>(field==='end'?32:24))continue
+     v.push((x+y)*.5)
    }
    if(v.length<3)return null
    const m=quantile(v),f=v.filter(z=>Math.abs(z-m)<10)

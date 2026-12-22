@@ -1,9 +1,11 @@
+import {tieOffset}from './tie.js'
 import {volumePath}from './volume-path.js'
 import {clearNape}from './short-curl.js'
 import {styleGuides}from './groom-pipeline.js'
 import {guideDepth}from './hair-depth.js'
 import {combTie}from './dressing.js'
 import {inflation}from './blowout.js'
+import {curveSpacing} from './comb-contact.js'
 import {contactField} from './hair-contact.js'
 import {relaxCurves,lockKeys}from './locks.js'
 // Material attachment of each guide sample to the scalp. The bundled centreline
@@ -38,6 +40,8 @@ export function followScalp(data,skin,objects){
  const staticKeys=[...flowKeys,...lockKeys].filter(k=>!layered||k!=='bulk')
  const applyComb=combKernel(data),contact=contactField(data),light=guideDepth(data,objects)
  const updated=new Float32Array(p.length)
+ // Rotate the card and the individual flyaways as the tangent changes.
+ const frames=layered?new Float32Array(4*n):null
  const turns=data.head.kind?null:new Float32Array(data.head.guides*4)
  const anchors=turns?new Uint16Array(n):null
  if(turns){
@@ -101,6 +105,7 @@ export function followScalp(data,skin,objects){
   if(kind>0){
    let vi=data.head.cap
    const tie=data.head.tie,seat=tie&&S.volume?.point(...tie)
+   const [dy,dz]=tieOffset(kind,ponytail)
    for(let n=0;n<data.style.length;n+=7){
     const zone=data.zones[n/7],join=data.joins[n/7]/65535,sz=data.style[n]
     const base=vi*3,vary=data.style[n+6]
@@ -114,8 +119,8 @@ export function followScalp(data,skin,objects){
      if(zone===3){
        const tip=smooth(join-.113,join,t)
        for(let k=0;k<3;k++)diff[i+k]+=tip*(seat[k]-tie[k]-diff[i+k])
-       diff[i+1]+=tip*(ponytail*22.5-length*61.*free)
-       diff[i+2]+=tip*ponytail*(kind===5?-4.1:14.8)
+       diff[i+1]+=tip*(dy-length*61.*free)
+       diff[i+2]+=tip*dz
      }else if(zone>0){
        for(let k=0;k<3;k++)diff[i+k]*=1.-.86*free
        diff[i+1]-=length*(kind===2?40.:62.)*free
@@ -125,9 +130,13 @@ export function followScalp(data,skin,objects){
    }
   }
   styleGuides(data,S,ctrl,diff,objects,turns)
+  if(layered)curveSpacing(data.head,data.style,data.joins,data.zones,p,diff)
   if(base)base.set(diff)
   }
   if((combs.length||layered)&&!base)base=diff.slice()
+  // Tightly curled hair keeps a larger gap between the outer layer
+  // and the lining as it bends over a shoulder.
+  const rolls=kind===3?smooth(.29,.92,.58*(ctrl.barrel||0)+.42*(ctrl.wave||0)):0
   function settle(value){
     if(layered){diff.set(base);inflation(data,diff,value)}
     applyComb(diff,combs)
@@ -138,10 +147,10 @@ export function followScalp(data,skin,objects){
       contact(diff,S,skinKey)
       relaxCurves(data,diff,6)
       contact(diff,S,skinKey)
-      if(kind!==1){relaxCurves(data,diff,3);contact(diff,S,skinKey,true)}
+      if(kind!==1){relaxCurves(data,diff,3);contact(diff,S,skinKey,true,rolls)}
     }
   }
-  if(lift)lift(ctrl.bulk||0,strokes,unchanged,settle,S.conn?(mode='bend')=>contact(diff,S,skinKey,mode):null)
+  if(lift)lift(ctrl.bulk||0,strokes,unchanged,settle,S.conn?(mode='bend')=>contact(diff,S,skinKey,mode,rolls):null)
   else settle(0)
   light?.(diff)
   // Use the direction of the displaced shaft for the highlight, too.
@@ -156,6 +165,18 @@ export function followScalp(data,skin,objects){
      const z=(p[r+2]-p[l+2])*.01+diff[r+2]-diff[l+2]
      const len=1/Math.sqrt(x*x+y*y+z*z+1e-14)
      updated[i]=x*len;updated[i+1]=y*len;updated[i+2]=z*len
+     if(frames){
+       const a=p[r]-p[l],b=p[r+1]-p[l+1],c=p[r+2]-p[l+2]
+       // Shortest arc from the material tangent to the edited tangent.
+       let u=b*z-c*y,v=c*x-a*z,w=a*y-b*x
+       let h=Math.sqrt(a*a+b*b+c*c)/len+a*x+b*y+c*z
+       if(h<1.e-6){
+         const swap=Math.abs(a)>Math.abs(c)
+         u=swap?-b:0;v=swap?a:-c;w=swap?0:b;h=0
+       }
+       const inv=1/Math.sqrt(h*h+u*u+v*v+w*w+1.e-12)
+       frames[4*k]=u*inv;frames[4*k+1]=v*inv;frames[4*k+2]=w*inv;frames[4*k+3]=h*inv
+     }
    }
    head=last+1
   }
@@ -170,6 +191,12 @@ export function followScalp(data,skin,objects){
       direction[j]=updated[m];direction[j+1]=updated[m+1];direction[j+2]=updated[m+2]
     }
     d[j]=src[j]+diff[m];d[j+1]=src[j+1]+diff[m+1];d[j+2]=src[j+2]+diff[m+2]
+    if(frames&&pins[i]>=data.head.cap){
+      const t=4*pins[i],u=frames[t],v=frames[t+1],w=frames[t+2],h=frames[t+3]
+      const x=src[j]-.01*p[m],y=src[j+1]-.01*p[m+1],z=src[j+2]-.01*p[m+2]
+      const a=2*(v*z-w*y),b=2*(w*x-u*z),c=2*(u*y-v*x)
+      d[j]+=h*a+v*c-w*b;d[j+1]+=h*b+w*a-u*c;d[j+2]+=h*c+u*b-v*a
+    }
     if(reorient&&pins[i]>=data.head.cap){
       const r=anchors[pins[i]]*4,w=turns[r+3]
       if(!w)continue
@@ -186,4 +213,3 @@ export function followScalp(data,skin,objects){
   return diff
  }
 }
-

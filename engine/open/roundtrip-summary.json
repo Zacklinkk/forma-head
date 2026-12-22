@@ -1,0 +1,472 @@
+{
+  "source": "Twelve fixed synthetic examples rendered in v7.8.0, used in development. No scans.",
+  "methods": {
+    "old": "7.8.0 default",
+    "base": "7.9.0 with GNM disabled",
+    "now": "7.9.0 default"
+  },
+  "units": "Arithmetic mean of per-head RMSE. Distances in template millimetres. Brow is width at twelve material control stations.",
+  "summary": {
+    "all": {
+      "count": 12,
+      "old": {
+        "face": 4.1657,
+        "chin": 4.9089,
+        "jaw": 4.8977,
+        "brow": 1.7015
+      },
+      "base": {
+        "face": 1.641,
+        "chin": 1.3926,
+        "jaw": 1.6423,
+        "brow": 0.6321
+      },
+      "now": {
+        "face": 1.3605,
+        "chin": 1.2314,
+        "jaw": 1.5501,
+        "brow": 0.4901
+      },
+      "lowerThan78": {
+        "face": 11,
+        "chin": 10,
+        "jaw": 9,
+        "brow": 12
+      },
+      "lowerWithAux": {
+        "face": 11,
+        "chin": 9,
+        "jaw": 8,
+        "brow": 12
+      }
+    },
+    "baseline4": {
+      "count": 7,
+      "old": {
+        "face": 6.2195,
+        "chin": 7.5393,
+        "jaw": 7.3943,
+        "brow": 1.907
+      },
+      "base": {
+        "face": 1.8914,
+        "chin": 1.5113,
+        "jaw": 1.8137,
+        "brow": 0.6647
+      },
+      "now": {
+        "face": 1.4672,
+        "chin": 1.2634,
+        "jaw": 1.581,
+        "brow": 0.4841
+      },
+      "lowerThan78": {
+        "face": 7,
+        "chin": 7,
+        "jaw": 7,
+        "brow": 7
+      },
+      "lowerWithAux": {
+        "face": 7,
+        "chin": 6,
+        "jaw": 6,
+        "brow": 7
+      }
+    },
+    "baseline3": {
+      "count": 5,
+      "old": {
+        "face": 1.2904,
+        "chin": 1.2265,
+        "jaw": 1.4024,
+        "brow": 1.4138
+      },
+      "base": {
+        "face": 1.2904,
+        "chin": 1.2265,
+        "jaw": 1.4024,
+        "brow": 0.5865
+      },
+      "now": {
+        "face": 1.2112,
+        "chin": 1.1866,
+        "jaw": 1.5068,
+        "brow": 0.4986
+      },
+      "lowerThan78": {
+        "face": 4,
+        "chin": 3,
+        "jaw": 2,
+        "brow": 5
+      },
+      "lowerWithAux": {
+        "face": 4,
+        "chin": 3,
+        "jaw": 2,
+        "brow": 5
+      }
+    }
+  },
+  "rows": {
+    "example": {
+      "basis": 4,
+      "old": {
+        "face": 6.333,
+        "chin": 7.7771,
+        "jaw": 7.3437,
+        "brow": 1.5737,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 1.9044,
+        "chin": 1.7791,
+        "jaw": 1.9994,
+        "brow": 0.6485,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.323,
+        "chin": 1.2251,
+        "jaw": 1.601,
+        "brow": 0.4315,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "studio": {
+      "basis": 4,
+      "old": {
+        "face": 6.4497,
+        "chin": 7.952,
+        "jaw": 7.6505,
+        "brow": 1.8621,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 1.8718,
+        "chin": 1.6427,
+        "jaw": 2.0037,
+        "brow": 0.552,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.4037,
+        "chin": 1.3637,
+        "jaw": 1.6349,
+        "brow": 0.2965,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "round": {
+      "basis": 4,
+      "old": {
+        "face": 6.2657,
+        "chin": 7.895,
+        "jaw": 7.4079,
+        "brow": 2.2681,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 1.7698,
+        "chin": 1.6075,
+        "jaw": 1.5179,
+        "brow": 0.6285,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.56,
+        "chin": 1.8677,
+        "jaw": 1.6991,
+        "brow": 0.4829,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "long": {
+      "basis": 4,
+      "old": {
+        "face": 5.773,
+        "chin": 6.7928,
+        "jaw": 6.8448,
+        "brow": 1.6576,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 1.619,
+        "chin": 0.9997,
+        "jaw": 1.3937,
+        "brow": 0.6715,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.242,
+        "chin": 0.7094,
+        "jaw": 1.1102,
+        "brow": 0.4772,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "boy": {
+      "basis": 3,
+      "old": {
+        "face": 1.3944,
+        "chin": 1.4528,
+        "jaw": 1.2914,
+        "brow": 1.4343,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "base": {
+        "face": 1.3944,
+        "chin": 1.4528,
+        "jaw": 1.2914,
+        "brow": 0.4301,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "now": {
+        "face": 1.6071,
+        "chin": 1.5275,
+        "jaw": 1.8108,
+        "brow": 0.4113,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      }
+    },
+    "broad": {
+      "basis": 3,
+      "old": {
+        "face": 1.1003,
+        "chin": 0.8839,
+        "jaw": 1.3796,
+        "brow": 1.6903,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "base": {
+        "face": 1.1003,
+        "chin": 0.8839,
+        "jaw": 1.3796,
+        "brow": 1.025,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "now": {
+        "face": 1.0235,
+        "chin": 0.7598,
+        "jaw": 1.4232,
+        "brow": 0.9833,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      }
+    },
+    "slim": {
+      "basis": 3,
+      "old": {
+        "face": 1.1446,
+        "chin": 0.899,
+        "jaw": 1.1314,
+        "brow": 1.7436,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "base": {
+        "face": 1.1446,
+        "chin": 0.899,
+        "jaw": 1.1314,
+        "brow": 0.4671,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "now": {
+        "face": 0.9338,
+        "chin": 0.819,
+        "jaw": 1.0629,
+        "brow": 0.4073,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      }
+    },
+    "soft": {
+      "basis": 4,
+      "old": {
+        "face": 6.0114,
+        "chin": 7.3354,
+        "jaw": 7.2781,
+        "brow": 2.0659,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 1.7077,
+        "chin": 1.3103,
+        "jaw": 1.6757,
+        "brow": 0.6233,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.3654,
+        "chin": 1.255,
+        "jaw": 1.6651,
+        "brow": 0.5682,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "thin": {
+      "basis": 4,
+      "old": {
+        "face": 5.6722,
+        "chin": 6.3038,
+        "jaw": 6.8491,
+        "brow": 2.2828,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 2.2124,
+        "chin": 0.8869,
+        "jaw": 1.7498,
+        "brow": 0.6813,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.8068,
+        "chin": 0.6566,
+        "jaw": 1.4304,
+        "brow": 0.5498,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "strong": {
+      "basis": 4,
+      "old": {
+        "face": 7.0311,
+        "chin": 8.7187,
+        "jaw": 8.386,
+        "brow": 1.6386,
+        "feminine": 0,
+        "photoFeminine": 1,
+        "selected": "自动 · 女性基底"
+      },
+      "base": {
+        "face": 2.1549,
+        "chin": 2.353,
+        "jaw": 2.3556,
+        "brow": 0.848,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      },
+      "now": {
+        "face": 1.5693,
+        "chin": 1.7666,
+        "jaw": 1.9262,
+        "brow": 0.5828,
+        "feminine": 1,
+        "photoFeminine": 0,
+        "selected": "自动 · 女性基底"
+      }
+    },
+    "angular": {
+      "basis": 3,
+      "old": {
+        "face": 1.3989,
+        "chin": 1.791,
+        "jaw": 1.4849,
+        "brow": 1.1616,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "base": {
+        "face": 1.3989,
+        "chin": 1.791,
+        "jaw": 1.4849,
+        "brow": 0.4098,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "now": {
+        "face": 1.3745,
+        "chin": 1.9405,
+        "jaw": 1.6698,
+        "brow": 0.3362,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      }
+    },
+    "smile": {
+      "basis": 3,
+      "old": {
+        "face": 1.414,
+        "chin": 1.1059,
+        "jaw": 1.7246,
+        "brow": 1.0393,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "base": {
+        "face": 1.414,
+        "chin": 1.1059,
+        "jaw": 1.7246,
+        "brow": 0.6005,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      },
+      "now": {
+        "face": 1.117,
+        "chin": 0.8861,
+        "jaw": 1.5673,
+        "brow": 0.3547,
+        "feminine": 0,
+        "photoFeminine": 0,
+        "selected": "自动 · 男性基底"
+      }
+    }
+  }
+}

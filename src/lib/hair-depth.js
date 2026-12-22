@@ -4,7 +4,7 @@ import {Uint8BufferAttribute}from 'three'
 // Splat the projected guide area along each segment, then look outward in
 // the smoothed volume. Both the ribbons and their flyaways sample one field.
 // This need not be rebuilt during passive motion or orbiting.
-const nx=68,ny=106,nz=79,plane=nx*ny,step=5.8
+const nx=68,ny=132,nz=79,plane=nx*ny,step=5.8
 const {sqrt,min,max,ceil}=Math
 export function guideDepth(data,objects){
  if(!objects.length||!objects.every(g=>g.setAttribute))return
@@ -32,7 +32,7 @@ export function guideDepth(data,objects){
      let x=0,y=0,z=0
      for(let i=0;i<n;i++){
        const j=3*cursor++
-       const X=(P[j]*.01+d[j])/step+34,Y=(P[j+1]*.01+d[j+1])/step+69,Z=(P[j+2]*.01+d[j+2])/step+62
+       const X=(P[j]*.01+d[j])/step+34,Y=(P[j+1]*.01+d[j+1])/step+95,Z=(P[j+2]*.01+d[j+2])/step+62
        if(i){
         const a=X-x,b=Y-y,c=Z-z,length=sqrt(a*a+b*b+c*c)
         const count=min(7,max(1,ceil(length)))
@@ -53,7 +53,7 @@ export function guideDepth(data,objects){
    }
    for(let k=head.cap;k<values.length;k++){
      const j=3*k,x=P[j]*.01+d[j],y=P[j+1]*.01+d[j+1],z=P[j+2]*.01+d[j+2]
-     const u=x/step+34,v=y/step+69,w=z/step+62
+     const u=x/step+34,v=y/step+95,w=z/step+62
      const a=x*1.17,b=max(y-12,12.),c=z+74.
      const h=1.41/sqrt(a*a+b*b+c*c)
      const depth=.09*point(u,v,w)+.28*point(u+h*a,v+h*b,w+h*c)+.16*point(u+h*a*.57,v+2.45,w+h*c*.45)

@@ -70,11 +70,11 @@ export function contactField(data){
     if(y>BY+6||v>BY+6||q>BY+6)splat(Y,x,z,y,u,w,v,r,t,q)
    }
  }
- return (d,skin,signature,final=false)=>{
+ return (d,skin,signature,final=false,rolls=0)=>{
   build(skin,signature)
   const [X,Y,Z]=depth
   if(final==='bend'||final==='shoulder')return finish?.(d,skin,signature,
-     (x,y,z)=>gap(Z,x+BX,y+BY,z+BZ,true),final==='shoulder')
+     (x,y,z)=>gap(Z,x+BX,y+BY,z+BZ,true),final==='shoulder',rolls)
   const short=head.kind===1
   const curtain=head.kind>=2
   let pin=head.cap,touched=0
@@ -180,7 +180,7 @@ export function contactField(data){
       }
     }
   }
-  if(final&&finish)finish(d,skin,signature,(x,y,z)=>gap(Z,x+BX,y+BY,z+BZ,true))
+  if(final&&finish)finish(d,skin,signature,(x,y,z)=>gap(Z,x+BX,y+BY,z+BZ,true),false,rolls)
   return touched
  }
 }

@@ -13,6 +13,7 @@ import {whorl}from './whorl.js'
 import {locksByRegion}from './locks-clusters.js'
 import {locks} from './locks.js'
 import {moveEdges}from './hairline.js'
+import {salonGuides}from './salon-guides.js'
 import {styleFlow}from './hair-flow.js'
 export function styleGuides(data,S,ctrl,diff,objects,turns){
   const layered=(data.head.kind||0)>=2
@@ -38,6 +39,8 @@ export function styleGuides(data,S,ctrl,diff,objects,turns){
   lob(data,ctrl,diff)
   finishEnds(data,ctrl,diff)
   shortCurl(data,ctrl,diff)
+  // The reference comb supplies fine variation and the inner lining.
+  if(layered)salonGuides(data,S,ctrl,diff,pins)
   // Crops keep a whorl. Combed styles use the root frame.
   whorl(data,ctrl,diff)
   if(turns){crownComb(data,ctrl,diff,turns);pomade(data,ctrl,diff)}

@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "editorSha256": "31303cccb062a80317b828389a738b68bcd840471c74eec9085d344536bbdb6b",
+  "sourceSha256": "16326dfbc0cddda3fe341303d7a87f860cea76cf01c58d026df2e0428f6a2004",
+  "test": "synthetic",
+  "size": 36,
+  "reference": "model space, upper skin, not physical units",
+  "default": {
+    "mn": {
+      "first": 18,
+      "first3": 18,
+      "base": 18,
+      "n": 18,
+      "appearanceRef": 18,
+      "hairline": 18,
+      "mismatched": [],
+      "width": {
+        "target": 12.601,
+        "fit": 11.023,
+        "absoluteError": 2.017,
+        "absolutePairError": 2.032,
+        "ordered": 9
+      },
+      "top": {
+        "target": -9.728,
+        "fit": -5.97,
+        "absoluteError": 2.761,
+        "absolutePairError": 3.758,
+        "ordered": 9
+      },
+      "crownVolume": {
+        "target": 0.46,
+        "fit": -0.074,
+        "absoluteError": 0.267,
+        "absolutePairError": 0.534,
+        "ordered": 2
+      },
+      "sideVolume": {
+        "target": -0.41,
+        "fit": 0.079,
+        "absoluteError": 0.249,
+        "absolutePairError": 0.489,
+        "ordered": 1
+      },
+      "chin": {
+        "rms": 0.969
+      },
+      "brow": {
+        "rms": 0.476
+      },
+      "eye": {
+        "rms": 1.209
+      },
+      "vault": {
+        "rms": 2.048
+      }
+    },
+    "op": {
+      "first": 17,
+      "first3": 18,
+      "base": 18,
+      "n": 18,
+      "appearanceRef": 17,
+      "hairline": 17,
+      "mismatched": [
+        [
+          9,
+          "o",
+          "自动 · 低束马尾"
+        ]
+      ],
+      "width": {
+        "target": 0,
+        "fit": -0.147,
+        "absoluteError": 4.115,
+        "absolutePairError": 1.041,
+        "ordered": null
+      },
+      "top": {
+        "target": 0,
+        "fit": 0.537,
+        "absoluteError": 1.736,
+        "absolutePairError": 0.888,
+        "ordered": null
+      },
+      "crownVolume": {
+        "target": 0,
+        "fit": 0.046,
+        "absoluteError": 0.251,
+        "absolutePairError": 0.067,
+        "ordered": null
+      },
+      "sideVolume": {
+        "target": 0,
+        "fit": 0.003,
+        "absoluteError": 0.111,
+        "absolutePairError": 0.07,
+        "ordered": null
+      },
+      "chin": {
+        "rms": 0.871,
+        "drift": 0.454
+      },
+      "brow": {
+        "rms": 0.435,
+        "drift": 0.29
+      },
+      "eye": {
+        "rms": 1.42,
+        "drift": 0.461
+      },
+      "vault": {
+        "rms": 2.333,
+        "drift": 0.711
+      }
+    }
+  },
+  "withoutVolumePrior": {
+    "mn": {
+      "first": 18,
+      "first3": 18,
+      "base": 18,
+      "n": 18,
+      "appearanceRef": 0,
+      "hairline": 0,
+      "mismatched": [],
+      "width": {
+        "target": 12.601,
+        "fit": 0.93,
+        "absoluteError": 5.836,
+        "absolutePairError": 11.671,
+        "ordered": 6
+      },
+      "top": {
+        "target": -9.728,
+        "fit": -0.016,
+        "absoluteError": 4.856,
+        "absolutePairError": 9.712,
+        "ordered": 3
+      },
+      "crownVolume": {
+        "target": 0.46,
+        "fit": -0.152,
+        "absoluteError": 0.306,
+        "absolutePairError": 0.612,
+        "ordered": 0
+      },
+      "sideVolume": {
+        "target": -0.41,
+        "fit": 0.111,
+        "absoluteError": 0.265,
+        "absolutePairError": 0.521,
+        "ordered": 1
+      },
+      "chin": {
+        "rms": 0.969
+      },
+      "brow": {
+        "rms": 0.476
+      },
+      "eye": {
+        "rms": 1.21
+      },
+      "vault": {
+        "rms": 3.75
+      }
+    },
+    "op": {
+      "first": 17,
+      "first3": 18,
+      "base": 18,
+      "n": 18,
+      "appearanceRef": 0,
+      "hairline": 0,
+      "mismatched": [
+        [
+          9,
+          "o",
+          "自动 · 低束马尾"
+        ]
+      ],
+      "width": {
+        "target": 0,
+        "fit": 0.037,
+        "absoluteError": 3.851,
+        "absolutePairError": 0.528,
+        "ordered": null
+      },
+      "top": {
+        "target": 0,
+        "fit": 0.126,
+        "absoluteError": 1.147,
+        "absolutePairError": 0.26,
+        "ordered": null
+      },
+      "crownVolume": {
+        "target": 0,
+        "fit": 0.048,
+        "absoluteError": 0.26,
+        "absolutePairError": 0.068,
+        "ordered": null
+      },
+      "sideVolume": {
+        "target": 0,
+        "fit": 0.004,
+        "absoluteError": 0.111,
+        "absolutePairError": 0.07,
+        "ordered": null
+      },
+      "chin": {
+        "rms": 0.871,
+        "drift": 0.454
+      },
+      "brow": {
+        "rms": 0.435,
+        "drift": 0.29
+      },
+      "eye": {
+        "rms": 1.42,
+        "drift": 0.461
+      },
+      "vault": {
+        "rms": 1.774,
+        "drift": 0.286
+      }
+    }
+  }
+}

@@ -11,8 +11,8 @@ const sha=data=>createHash('sha256').update(data).digest('hex')
 export function unpack(output){
   const {files,assets,format}=JSON.parse(readFileSync('kit/manifest.json'))
   assert.equal(format,1)
-  const allowed=('face.bin fields.bin oral.bin brows.bin complexion.webp complexion-alt.webp atlas.bin groom.bin '+
-    'style1.bin style2.bin style3.bin style4.bin style5.bin points.bin locator.bin segment.bin vision.bin photo.bin '+
+  const allowed=('face.bin fields.bin oral.bin brows.bin complexion.webp complexion-alt.webp atlas.bin groom.bin plates.bin '+
+    'style1.bin style2.bin style3.bin style4.bin style5.bin points.bin locator.bin segment.bin vision.bin photo.bin glr.bin litert.bin gnm.bin transfer.bin '+
     'hello.mp3 intro.mp3 question.mp3 slight.mp3 smile.mp3 sounds.mp3 syllables.mp3 walkthrough.mp3 portrait.webp example.jpg side-a.jpg side-b.jpg').split(' ')
   assert.deepEqual(Object.keys(assets).sort(),allowed.sort())
   assert.deepEqual(readdirSync('kit').filter(k=>!k.startsWith('.')).sort(),[...Object.keys(files),'manifest.json'].sort())

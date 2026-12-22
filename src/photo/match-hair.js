@@ -1,16 +1,19 @@
 import {orientation,compareDirection}from './hair-direction.js'
 import details from '../lib/groom-detail.json' with {type:'json'}
 import coverage from '../lib/groom-shapes.json' with {type:'json'}
+import previous from '../lib/groom-previous.json' with {type:'json'}
 import {hairStyles}from '../lib/groom-styles.js'
 import {W,H,top,cell,footprint} from './silhouette.js'
 import {clamp,smooth}from '../rig.js'
-const patterns=coverage.map(rle=>{
+const decode=rle=>{
  const x=new Uint8Array(W*H)
  for(let i=0,j=0;i<rle.length;i+=2){
   x.fill(rle[i+1],j,j+rle[i]);j+=rle[i]
  }
  return x
-})
+}
+const patterns=coverage.map(decode)
+const earlier=patterns.map((_,id)=>previous[id]?decode(previous[id].mask):null)
 const {abs,min,max,round}=Math
 
 const MALE_BARBER_CUTS=new Set([1,3,6,12,13,14])
@@ -18,15 +21,41 @@ const BOY_SHORT_CUTS=new Set([0,2,4,5])
 const FEMALE_CUTS=new Set([7,8,9,10,11,15,16,17,18])
 
 export function matchHair(photo,opts={}){
- const {isFemale=null,metrics=null}=opts
  const query=footprint(photo),flow=orientation(photo)
  const head=clamp((photo.p[234][0]+photo.p[454][0])*.5,-23,23)
+ return rankHair(query,flow,head,opts)
+}
+
+// Each template represents an appearance, not another class. A change in
+// styling must not force photos of a straighter cut into a wavy category.
+export function rankHair(query,flow,head,{isFemale=null,metrics=null}={}){
  const compactFront=metrics&&Number.isFinite(metrics.end)&&metrics.end> -88&&(metrics.width||0)<98
  const hasWispyBang=metrics&&metrics.bang>0&&metrics.bang<56
  const clearlyLong=metrics&&Number.isFinite(metrics.end)&&metrics.end< -132&&(metrics.length||0)>.10
 
- const rank=patterns.map((reference,id)=>{
-  let score=-1,bestFlip=false
+ const evaluate=(reference,detail,cost,id)=>{
+  // When a straight curtain and waves have a similar projected area,
+  // the measured spread and the visible end of the cut help break ties.
+  // A missing hem, or a cropped crown, must not vote for a shorter cut.
+  if(metrics&&hairStyles[id]?.[1]?.cutStyle===3){
+    // Width responds to head breadth and styling even within a cut.
+    // The visible hem is steadier. Back up that one row of evidence
+    // with the segmented area below the jaw, relative to the temples.
+    const widthKnown=!metrics.sideClipped
+    const hemKnown=!metrics.croppedLow&&!metrics.endClipped
+    if(widthKnown&&Number.isFinite(metrics.width)&&Number.isFinite(detail?.width))
+      cost+=.020*smooth(6,24,abs(metrics.width-detail.width))
+    if(hemKnown&&Number.isFinite(metrics.end)&&Number.isFinite(detail?.end)){
+      cost+=.041*smooth(9,47,abs(metrics.end-detail.end))
+      if(widthKnown&&metrics.length>0&&detail.length>0){
+        const ratio=(metrics.length+.12)/(detail.length+.12)
+        cost+=.020*smooth(.14,.64,abs(Math.log(ratio)))
+      }
+    }
+  }
+  const field=detail?.field
+  const a=compareDirection(flow,field),b=compareDirection(flow,field,true)
+  let score=-1,bestFlip=false,direction=0,rank=-1
   for(let scale of [.935,1,1.073]){
    const u=new Int16Array(W)
    for(let shift of [-1,0,1]){
@@ -49,12 +78,22 @@ export function matchHair(photo,opts={}){
         reverse+=weight*min(m,r)
       }
     }
-    const fwd=common/max(1,sum),rev=reverse*.965/max(1,revSum)
-    const s=2*max(fwd,rev)-.006*abs(shift)-.12*abs(scale-1)
-    if(s>score){score=s;bestFlip=rev>fwd}
+    const fwd=2*common/max(1,sum),rev=2*reverse/max(1,revSum)
+    const penalty=.006*abs(shift)+.12*abs(scale-1)+cost
+    const mirror=rev+.112*b>fwd+.112*a
+    const s=(mirror?rev:fwd)-penalty
+    const clue=mirror?b:a
+    if(s+.112*clue>rank){
+      score=s;direction=clue;bestFlip=mirror;rank=s+.112*clue
+    }
    }
   }
-  const direction=compareDirection(flow,details[id]?.field)
+  return {score,direction,bestFlip,rank}
+ }
+ const rank=patterns.map((reference,id)=>{
+  const a=evaluate(reference,details[id],0,id)
+  const b=earlier[id]?evaluate(earlier[id],previous[id],.018,id):null
+  const {score,direction,bestFlip}=b&&b.rank>a.rank?b:a
   let genderBias=0
   if(isFemale===true){
    if(MALE_BARBER_CUTS.has(id))genderBias-=0.32
@@ -72,7 +111,7 @@ export function matchHair(photo,opts={}){
    }
   }
   const adjScore=clamp(score+genderBias,0,1)
-  return {id,rawScore:+score.toFixed(4),score:+adjScore.toFixed(4),direction:+direction.toFixed(4),mirrored:bestFlip,rank:+(adjScore+.039*direction).toFixed(5)}
+  return {id,rawScore:+score.toFixed(4),score:+adjScore.toFixed(4),direction:+direction.toFixed(4),mirrored:bestFlip,rank:+(adjScore+.112*direction).toFixed(5)}
  })
  return rank.sort((a,b)=>b.rank-a.rank)
 }
@@ -166,79 +205,118 @@ export function hairlineEstimate(photo,id){
  return out
 }
 
-// Disambiguate hidden posterior hair (ponytails, buns, shoulder-length back drape) when side/profile views exist!
-export function refineHairWithSideViews(frontApp,allPhotos,isFemale=null){
- if(!frontApp||frontApp.scalp?.state==='bare'||(frontApp.scalp?.state==='sparse'&&!isFemale))return frontApp
- const sides=allPhotos.slice(1).filter(p=>p&&!p.synthetic&&p.parts?.classes)
- if(!sides.length)return frontApp
-
- let maxBunCells=0,maxLowBunCells=0,maxShoulderCells=0,validSide=0
- for(const p of sides){
-  const {w:mw,h:mh,classes}=p.parts
-  const sx=p.w/mw,sy=p.h/mh
-  let noseX,eyeY,chinY,scalePx,dir
-  if(p.profile&&p.points?.length>=9){
-   noseX=p.points[1][0];const earX=p.points[8][0]
-   dir=noseX>earX?1:-1
-   eyeY=.35*p.points[0][1]+.65*p.points[1][1]
-   scalePx=max(24,abs(noseX-earX)*.72)
-   chinY=p.points[6]?.[1]??(eyeY+1.55*scalePx)
-  }else if(p.points?.length>=468&&Math.abs(p.pose?.yaw||0)>=26){
-   dir=(p.pose.yaw||0)>0?1:-1
-   noseX=p.points[4][0]
-   eyeY=.5*(p.points[468][1]+p.points[473][1])
-   chinY=p.points[152][1]
-   scalePx=max(24,abs(chinY-eyeY)*.88)
-  }else continue
-
-  const centerX=noseX-dir*.85*scalePx
-  // Measure area-normalized posterior hair cells strictly BEYOND normal cranium occiput (rear > 1.62)
-  // or genuinely cascading below chin/neck (relY > 1.92), immune to single-pixel collar noise!
-  const cellScale=(mw*mh)/(256*256)
-  let bunCells=0,lowBunCells=0,shoulderCells=0,hairCount=0
-  for(let j=0;j<classes.length;j++){
-   if(classes[j]!==1)continue
-   const px=(j%mw+.5)*sx,py=((j/mw|0)+.5)*sy
-   const rear=(-dir*(px-centerX))/scalePx
-   const relY=(py-eyeY)/scalePx
-   if(rear>.55){
-    hairCount++
-    if(rear>1.66&&relY>-.95&&relY<.35)bunCells++
-    if(rear>1.58&&relY>=.35&&relY<1.65)lowBunCells++
-    if(rear>.45&&relY>1.95)shoulderCells++
+// A rear projection is only meaningful for a near-profile view. Use
+// eye-to-chin height as the scale. An estimated tragus behind hair is a
+// good sign cue, but its distance from the nose is an unreliable ruler.
+export function profileHair(p){
+ const pts=p?.points,m=p?.parts
+ if(!m?.classes||!pts||p.synthetic)return null
+ let nose,eye,chin,side,angle
+ if(p.profile&&pts.length>=9){
+   nose=pts[1][0];eye=pts[7][1];chin=pts[6][1]
+   side=Math.sign(nose-pts[8][0]);angle=1
+ }else if(pts.length>=474&&abs(p.pose?.yaw||0)>=52){
+   nose=pts[4][0];eye=(pts[468][1]+pts[473][1])*.5;chin=pts[152][1]
+   side=Math.sign(nose-(pts[234][0]+pts[454][0])*.5)
+   angle=Math.sin(min(90,abs(p.pose.yaw))*Math.PI/180)
+ }else return null
+ const unit=chin-eye
+ if(!side||!(unit>=20&&unit<p.h*.76)||abs(p.pose?.pitch||0)>22)return null
+ const sx=p.w/m.w,sy=p.h/m.h
+ const projected=unit*(.24+.76*angle)
+ if(projected/sx<26||min(side>0?nose:p.w-nose,3.6*unit)<2.05*projected)return null
+ // Cross sections measured in local face units. For each row store the
+ // full reach and the longest empty interval bounded by substantial hair.
+ // This distinguishes the arch behind a high knot from a wide bob.
+ let rows=0,arch=0,top=0,reach=0,nape=0,waist=0,tail=0,edge=0,width=0
+ const pixel=sx/projected,continuous=max(.032,1.7*pixel)
+ for(let y=0;y<m.h;y++){
+   const v=((y+.5)*sy-eye)/unit
+   if(v<-.88||v>1.42)continue
+   let a=Infinity,b=-Infinity,start=Infinity,prev=-Infinity,split=0
+   const finish=()=>{
+     if(prev-start+pixel<max(.05,1.9*pixel))return
+     if(b>1.28&&b-a>.12&&prev-start>.10)split=max(split,start-b)
+     a=min(a,start);b=prev
    }
-  }
-  if(hairCount>35*cellScale){
-   validSide++
-   maxBunCells=max(maxBunCells,bunCells/max(.25,cellScale))
-   maxLowBunCells=max(maxLowBunCells,lowBunCells/max(.25,cellScale))
-   maxShoulderCells=max(maxShoulderCells,shoulderCells/max(.25,cellScale))
-  }
+   for(let k=0;k<m.w;k++){
+     const x=side>0?m.w-1-k:k
+     const u=side*(nose-(x+.5)*sx)/projected
+     if(u<1.02)continue
+     if(u>3.5)break
+     if(m.classes[y*m.w+x]!==1)continue
+     if(u-prev>continuous){finish();start=u}
+     prev=u
+   }
+   finish()
+   if(b-a<.085)continue
+   const gap=split>max(.078,2.5*pixel)?split:0
+   rows++
+   if(v<.24){
+     if(gap>0)arch++
+     top++;reach+=b
+   }else if(v>=.50&&v<.94){
+     nape++;waist+=b-a-gap
+   }else if(v>=1&&v<1.41){
+     tail++;edge+=a;width+=b-a-gap
+   }
  }
- if(!validSide)return frontApp
+ const step=sy/unit
+ if(rows*step<.92||top*step<.44||tail*step<.22)return null
+ return {arch:arch*step,reach:reach/top,waist:nape?waist/nape:Infinity,
+         edge:edge/tail,width:width/tail,yaw:angle}
+}
 
- const cur=frontApp.hair
- const hasBang=(frontApp.metrics?.bang||99)<54&&(frontApp.metrics?.bang||0)>0
- let promoted=cur
- // Male subjects: never promote to female ponytails; only promote to #8 long hair if substantial shoulder drape exists in BOTH front & side
- if(isFemale===false){
-  if([0,1,2,3,4,5,12,13,14].includes(cur)&&maxShoulderCells>140&&(frontApp.metrics?.end??0)< -105){
-   promoted=8
-  }
- }else{
-  const compactIds=[0,1,2,3,4,5,6,7,9,11,12,13,14,15,17]
-  if(compactIds.includes(cur)&&maxShoulderCells>115){
-   promoted=hasBang?18:8
-  }else if([0,1,2,3,4,5,7,11,12,13,14,15].includes(cur)&&maxBunCells>55&&maxShoulderCells<75){
-   promoted=hasBang?17:9
-  }else if([0,1,2,3,4,5,7,9,12,13,14,15].includes(cur)&&maxLowBunCells>55&&maxShoulderCells<85&&(frontApp.metrics?.width||0)<98){
-   promoted=11
-  }
+export function refineHairWithSideViews(frontApp,allPhotos,isFemale=null){
+ const cur=frontApp?.hair
+ if(!(cur>=0)||frontApp.scalp?.state==='bare'||(frontApp.scalp?.state==='sparse'&&!isFemale))return frontApp
+ const f=frontApp.metrics||{},bang=f.bang>0&&f.bang<47
+ const compact=(f.width??110)<104&&(f.length??0)<(f.width<90?.31:.25)
+ const suggestions=[]
+ for(const p of allPhotos.slice(1)){
+   const s=profileHair(p)
+   if(!s)continue
+   // Resolve competing categories only. A shoulder-length tail on its
+   // own is evidence for neither loose hair nor the height of a tie.
+   const free=s.edge>1.36&&s.width<1.02
+   // A dense elastic can occlude its own arch. Require both substantial
+   // reach and a wide neck in that case. A short bob cannot supply a tail.
+   const high=free&&s.reach>2.12&&(s.arch>.095||s.reach>2.32&&s.waist>.72&&s.edge>1.47)
+   const low=free&&s.arch<.035&&s.waist<.69&&s.width<.79&&s.reach<2.31
+   if(isFemale!==false&&compact&&(high||low)){
+     suggestions.push(high?(cur===17||bang?17:9):11)
+   }else if(![8,10,16,18].includes(cur)&&s.width>.86&&s.edge<1.30&&s.waist>.73&&
+      !f.croppedLow&&f.end< -133&&f.length>.13){
+     suggestions.push(isFemale&&bang&&f.end> -189?18:8)
+   }
  }
+ if(!suggestions.length||!suggestions.every(k=>k===suggestions[0]))return frontApp
+ const promoted=suggestions[0]
+ if(promoted===cur)return frontApp
+ const list=frontApp.ranked||[]
+ const item=list.find(u=>u.id===promoted)
+ // Do not fabricate a frontal score from a profile. Keep the actual
+ // frontal alternatives and let the editor expose a manual override.
+ if(!item&&list.length&&list[0].score>.82)return frontApp
+ const ranked=item?[item,...list.filter(u=>u!==item)]:list
+ return {...frontApp,hair:promoted,match:{},ranked,sideHairPromoted:promoted}
+}
 
- if(promoted!==cur&&promoted>=0){
-  const ranked=[{id:promoted,score:.88,direction:0,rank:.88},...(frontApp.ranked||[]).filter(r=>r.id!==promoted)].slice(0,4)
-  return {...frontApp,hair:promoted,ranked,sideHairPromoted:promoted}
- }
- return frontApp
+// Preserve the alternative presets. Scores are similarities between
+// projections, not probabilities of a person's actual hairstyle.
+export function hairGuidance(app){
+ const {ranked,metrics:m,hair,sideHairPromoted}=app||{}
+ if(!ranked?.length||!m||hair<0||sideHairPromoted!=null)return ''
+ const many=ranked.length>1
+ const near=many&&Math.abs(ranked[0].rank-ranked[1].rank)<.032
+ const tied=[9,11,17].includes(hair)
+ const long=ranked.slice(0,2).some(q=>hairStyles[q.id]?.[1]?.cutStyle===3)
+ if(m.cropped&&(m.croppedLow||long&&m.endClipped))return '头顶和下方都在画面边缘。请稍微退后，拍全头顶和发尾。'
+ if(m.cropped&&long)return '头顶可能被裁切。请拍全头顶和发尾，方便区分长度相近的披发。'
+ if(m.cropped)return '照片可能裁到头顶。拍全头顶能更好地判断发根高度。'
+ if(tied&&near)return '正面难看清发圈高度。可补充一张露出后脑的正侧照，或切换候选发型。'
+ if(long&&(m.croppedLow||m.endClipped))return '照片可能裁到发尾。请拍到肩膀下方，或点选候选发型。'
+ if(m.sideClipped)return '头发靠近画面边缘。左右多留一些空间，有助于估计蓬松度。'
+ if(near)return '几款发型轮廓相近。点选候选发型，比较分线和发尾。'
+ return ''
 }

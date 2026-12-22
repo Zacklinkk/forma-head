@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相形 Forma · 遮挡下的头形</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172627;--dim:#54676b;--line:#dbe2e3;--mint:#00776d;--orange:#b46823;--dark:#203437}
+body{margin:0;background:#f5f7f6;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main,header>div,footer{width:min(1336px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div, .title, nav, .above, .switch, .legend, .caption, .links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{min-height:60px}
+header b{font:700 24px Arial,sans-serif;letter-spacing:-1px}
+header span,.subtle,footer,.explain{color:var(--dim);font-size:14px}
+header a{margin-left:auto;color:var(--mint);text-decoration:none;font-weight:600}
+h1{font-size:clamp(28px,2.7vw,38px);line-height:1.22;margin:0;letter-spacing:-.035em}
+h2{font-size:20px;margin:0}
+.proof{text-align:right;font-size:12px;margin-top:6px}
+p{margin:0}
+.title{padding:27px 0 19px;gap:8px 18px}
+.logo{width:30px;height:33px;display:block}
+button{cursor:pointer;color:inherit;font:inherit;border:1px solid transparent;background:transparent;line-height:1.4}
+button:focus-visible, a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}
+nav button{font-size:14px;font-weight:550;border-color:var(--line);background:white;border-radius:10px;min-width:0;padding:0 6px 0 0;display:flex;gap:6px;align-items:center;justify-content:center;overflow:hidden}
+nav img{height:55px;width:39px;object-fit:cover;object-position:50% 0;flex:none}
+nav button[aria-pressed=true]{color:white;background:var(--dark)}
+nav button:hover{border-color:var(--mint)}
+.switch{gap:3px;background:#e5ebea;border-radius:11px;padding:4px;max-width:100%}
+.switch button{padding:8px 12px;border-radius:8px;font-size:14px}
+.switch button[aria-pressed=true]{background:white;font-weight:650;box-shadow:0 1px 5px #30444318}
+.above{justify-content:space-between;padding:21px 0 11px}
+.legend{font-size:14px;gap:16px}
+.legend label{cursor:pointer;display:flex;align-items:center;gap:6px}
+input{accent-color:var(--mint);width:15px;height:15px;margin:0}
+.legend i{width:24px;border-top:3px solid var(--ink);display:inline-block}
+.legend .off{border-color:var(--orange);border-top-style:dashed}
+.legend .on{border-color:var(--mint)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:15px}
+article{padding:20px 22px 16px;background:white;border-radius:17px;border:1px solid var(--line);min-width:0}
+.caption{justify-content:space-between;gap:4px}
+.caption span{font-size:13px;color:var(--dim)}
+figure{display:grid;grid-template-columns:31% 1fr;gap:12px;margin:15px 0 12px}
+.photo{width:100%;display:block;border-radius:9px}
+.original{align-self:center;text-align:center;font-size:13px;display:block;line-height:1.5;text-underline-offset:3px}
+.original img{margin-bottom:5px}
+@media (max-width:440px){.original{font-size:11.5px}}
+.original:hover img{outline:2px solid var(--mint)}
+svg{display:block;width:100%;max-width:100%}
+figure svg{align-self:center}
+.hide-ref [data-line=ref],.hide-off [data-line=off],.hide-on [data-line=on]{display:none}
+table{font-size:14px;line-height:1.42;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;font-weight:450;border-top:1px solid var(--line);padding:9px 5px}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--dim);font-size:13px;font-weight:500}
+td:last-child{font-weight:660;color:var(--mint)}
+.notes{background:#e8f1ef;color:var(--dark);padding:18px 21px;border-radius:14px;margin:16px 0;line-height:1.78}
+.notes b{display:block;font-size:16px}
+.notes p{font-size:14px;margin-top:3px}
+details{font-size:14px;color:var(--dim);max-width:100%}
+summary{font-weight:600;cursor:pointer;color:var(--dark)}
+details p{margin:9px 0}
+footer{margin-top:23px;border-top:1px solid var(--line);padding:20px 0 29px;font-size:13px}
+a{color:var(--mint)}
+@media (max-width:1240px){nav button{flex-direction:column;gap:1px;padding:0 0 5px;font-size:13px}nav img{height:48px;width:100%;object-position:50% 18%;object-fit:contain;background:#f2ede5}article{padding:16px}}
+@media (max-width:940px){.cards{grid-template-columns:1fr}.title{padding-top:19px}nav{grid-template-columns:repeat(3,1fr)}nav button{flex-direction:row;gap:5px;padding:0}nav img{height:42px;width:35px}figure{grid-template-columns:30% 1fr;gap:6px}main,header>div,footer{width:min(690px,93%)}}
+@media (max-width:734px){.switch{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}.switch button{padding:8px 4px}}
+@media (max-width:560px){.switch{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}.switch button{padding:8px 1px;font-size:13px}.legend{gap:8px;font-size:12px}.legend i{width:15px}.legend label{gap:4px}nav{gap:4px}nav button{font-size:12.5px}nav img{width:27px;height:40px}header span{font-size:12px}header>div{gap:7px}header a{font-size:13px}h2{font-size:17px}article{padding:14px 10px 9px}.caption span,.explain,.subtle{font-size:13px}.notes{padding:14px}.above{padding-top:16px}td,th{padding:8px 2px}th,td,thead th{font-size:12px}}
+@media (max-width:371px){nav img{display:none}nav button{padding:9px 1px}header span{display:none}figure{grid-template-columns:29% 1fr}.legend i{display:none}}
+</style>
+<header><div><svg class="logo" viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><ellipse cx="17" cy="19" rx="16" ry="17"/><ellipse cx="19" cy="19" rx="14" ry="17"/><ellipse cx="20" cy="19" rx="10" ry="17"/><ellipse cx="22" cy="19" rx="7" ry="17"/></svg><b>Forma</b><span>相形　/　头形实验</span><a target="_blank" rel="noopener" href="https://github.com/Zacklinkk/forma-head/releases/tag/v7.9.0">获取编辑器 ↗</a></div></header>
+<main>
+<div class="title"><h1>头发挡住了多少信息？</h1><p class="subtle">固定发型，比较两张输入图。每次拟合只用一张。</p></div>
+<nav aria-label="九种发型" id="cuts"></nav>
+<div class="above">
+<div class="switch" id="switch" role="group" aria-label="对照条件"></div>
+<div class="legend">
+<label><input type="checkbox" data-key="ref" checked><i></i>原头形</label>
+<label><input type="checkbox" data-key="off" checked><i class="off"></i>关闭发型参考</label>
+<label><input type="checkbox" data-key="on" checked><i class="on"></i>默认拟合</label>
+</div>
+</div>
+<p class="explain" id="note"></p>
+<div id="cards" class="cards" aria-live="polite"></div>
+<div class="notes"><b id="stat"></b><p id="result"></p><p id="advice"></p></div>
+<details>
+<summary>如何读图和复现</summary>
+<p>照片来自 Forma 7.9 的合成头模。左侧给出输入图，曲线按模型坐标显示头皮网格的正面投影上缘。三条线使用相同的比例和原点。纵向网格间隔为 20 个模型毫米。点击上方图例可以单独查看一条曲线。</p>
+<p>取中性网格中高度超过 32 的顶点，在变形后测量。横宽是这些顶点最左和最右的横坐标之差，高度是最高点相对模型坐标原点的纵坐标。图上使用这些点的上凸包，图表数值直接来自三维顶点。它们均为模型内的相对量，无法据此确定真人头围或骨骼尺寸。</p>
+<p>「参考组数」对应编辑器的「轮廓依据与读数」。每组把左右两侧邻近方向上的观测汇总一次。头发外缘最多六组，皮肤与头发交界处最多六组。它们只能间接提示头形。角度过大、轮廓被裁掉或发型不匹配时，可用的组数会减少。即使没有直接采用成对的外缘数据，选中的发型仍可能为眼距、面宽等可见比例提供校准值。关掉参考时改用通用校准值，所以两条曲线偶尔仍有差异。</p>
+<p>「只改蓬松度」还会比较发顶和两侧滑杆的变化幅度。把右图的刻度减去左图的刻度，分别计算原造型和拟合结果，最后对九款发型等权平均。滑杆刻度与下方的模型毫米不能直接换算。</p>
+<p>每款发型配六组对照，9 款共 108 张 JPEG。点照片下方的「下载输入图」，把下载的 JPEG 拖进编辑器的照片面板即可复测。每张图在断网编辑器中运行两次，自动选择基底与发型，唯一不同的设置为「根据露出部位推估头形」下的「参考相似发型的蓬松度」。即使关闭发型参考，仍使用额头、太阳穴和耳部等可见线索。衣服、肩线和头发都不计入头皮尺寸。</p>
+<p>在「同时改脸形」「颅顶与头宽」「同步增高增宽」中，还会比较宽和高的变化方向。如果两次估计相同，方向不计为正确。其余三组的真实头形差为零，拟合差越小越稳定。同一套合成器既用于开发也用于这次回测，结果不能作为真人精度或身份相似度的证明。源码和命令见 <a href="https://github.com/Zacklinkk/forma-head/blob/v7.9.0/docs/salon.md" target="_blank" rel="noopener">发型与头形说明</a>。</p>
+</details>
+</main>
+<footer>Forma 7.9 · 所有图片由三维编辑器渲染。曲线采用保存后的中性头模，未放大误差。</footer>
+<script>
+const data=/*RECORDS*/
+const el=id=>document.getElementById(id)
+const rows=data.studies
+const cuts=[...new Set(rows.map(t=>t.id))]
+const keys=['ref','off','on']
+const pairs=['ab','cd','gh','ij','ef','kl']
+const names=['同时改脸形','颅顶与头宽','只改蓬松度','同步增高增宽','只换灯光','只换视角']
+const title=['窄长脸 · 较高颅顶','宽脸 · 较低颅顶','较窄、较高','较宽、较低','发顶更高','两侧更蓬松','较矮、较窄','较高、较宽','左侧主光','右侧主光','偏转 −13°','偏转 +13°']
+const help=[
+ '两个头模的颅顶、额头、太阳穴、颧面和下颌一起变化。观察可见轮廓能否帮助估计被挡住的部分。',
+ '保留相同的五官、面颊和灯光，只改变头宽和颅顶高度。发根依附在头皮上，所以毛发外缘仍可能透露形状。',
+ '固定头形、五官、视角和灯光，使用同款发型。只改变发顶与两侧的蓬松度。观察额外发量是否被计入头形。',
+ '同款发型下，同时增大头宽和颅顶高度，不改变五官大小。观察能否把整体放大与拍摄距离变近区分开。',
+ '头形、相机和发型完全相同，固定在 12° 斜侧角度，只改变主光方向、高度和冷暖。观察头形估计会漂移多少。',
+ '同一个头模，向左右各转 13°。两张照片各拟合一次，将两次结果放在同一个正面坐标系下比较。'
+]
+let index=0,mode=0
+function button(container,label,handler,photo){
+ const b=document.createElement('button');b.textContent=label;b.onclick=handler
+ if(photo){const img=new Image();img.src='data:image/jpeg;base64,'+photo;img.alt='';b.prepend(img)}
+ el(container).appendChild(b)
+}
+cuts.forEach((id,i)=>{
+ const a=rows.find(r=>r.id===id)
+ button('cuts',a.hair,()=>{index=i;show()},a.photo)
+})
+names.forEach((n,i)=>button('switch',n,()=>{mode=i;show()}))
+document.querySelectorAll('input').forEach(box=>box.onchange=()=>document.body.classList.toggle('hide-'+box.dataset.key,!box.checked))
+const fmt=n=>n.toFixed(1)
+const pad=(value)=>Math.abs(value).toFixed(1)
+function plot(item){
+ const x=v=>190+v*1.84,y=v=>257-v*1.84
+ const stroke=['#172627','#b46823','#00776d']
+ const lines=[]
+ for(let j=40;j<=120;j+=20){
+    lines.push('<path d="M10 '+y(j)+'H370" stroke="#e1e7e5"/><text x="12" y="'+(y(j)-5)+'" fill="#647375" font-size="12">'+j+'</text>')
+ }
+ for(let j=-80;j<=80;j+=20)lines.push('<path d="M'+x(j)+' 20V201" stroke="'+(j?'#e6ebe9':'#c6d4d1')+'"/>')
+ keys.forEach((k,i)=>{
+    const path='M'+item[k].rim.map(([a,b])=>x(a).toFixed(2)+' '+y(b).toFixed(2)).join('L')
+    lines.push('<path data-line="'+k+'" stroke="'+stroke[i]+'" stroke-width="'+(i===0?3.9:2.45)+'" '+(i===1?'stroke-dasharray="6 5"':'')+' d="'+path+'"/>')
+ })
+ return '<svg role="img" aria-label="正投影头皮上缘" viewBox="0 0 380 220" stroke-linejoin="round" fill="none">'+lines.join('')+'</svg>'
+}
+function panel(item,j){
+ const row=(label,k)=>'<tr><td>'+label+'</td>'+keys.map(a=>'<td>'+fmt(item[a][k])+'</td>').join('')+'</tr>'
+ const img='<a class="original" download="portrait.jpg" href="data:image/jpeg;base64,'+item.photo+'"><img class="photo" src="data:image/jpeg;base64,'+item.photo+'" alt="拟合使用的合成照片">下载输入图 ↓</a>'
+ const label=item.predicted.replace(/^自动\s*·\s*/,'')
+ const meta=(item.base?'':'基底有差异 · ')+'识别为'+label
+ const num='<table><thead><tr><th>模型毫米</th><th>原头形</th><th>关参考</th><th>默认</th></tr></thead><tbody>'+row('上部横宽','width')+row('颅顶高度','top')+'</tbody></table>'
+ const e=item.evidence
+ const info='<p class="subtle proof">'+(e.used?'参考组数　头发外缘 '+e.outer+'　发际线 '+e.inner:'默认拟合未使用头发外缘的成对尺寸')+'</p>'
+ return '<article><div class="caption"><h2>'+title[mode*2+j]+'</h2><span>'+meta+'</span></div><figure>'+img+plot(item)+'</figure>'+num+info+'</article>'
+}
+function show(){
+ const group=pairs[mode]
+ el('note').textContent=help[mode]
+ for(const [id,k] of [['cuts',index],['switch',mode]])[...el(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(k===i)))
+ const p=rows.filter(t=>t.id===cuts[index]&&group.includes(t.key))
+ el('cards').innerHTML=p.map(panel).join('')
+ const d=(q,k)=>p[1][q][k]-p[0][q][k]
+ const dif=k=>pad(d('on',k)-d('ref',k))
+ const a=data.on.subsets[group],b=data.off.subsets[group]
+ const matched=a.width.ordered==null
+ const pair=matched?'同一头模，两次估计相差':'对这两个头模，估计的宽高变化与实际变化相差'
+ el('stat').textContent=p[0].hair+'　'+pair+'　横宽 '+dif('width')+' · 高度 '+dif('top')+' 模型毫米'
+ const results=matched?'':('默认设置下，横宽变化方向正确 '+a.width.ordered+'/9，高度变化方向正确 '+a.top.ordered+'/9。')
+ el('result').textContent='本组汇总 9 款发型。'+results+'从关闭参考到默认设置，成对差值的平均绝对误差为横宽 '+fmt(b.width.absolutePairError)+' → '+fmt(a.width.absolutePairError)+'，高度 '+fmt(b.top.absolutePairError)+' → '+fmt(a.top.absolutePairError)+' 模型毫米。'
+ let advice=''
+ if(group==='gh'){
+   const change=(k,t)=>t+'实际变动 '+pad2(a[k].target)+'，拟合变动 '+pad2(a[k].fit)
+   const low=['crownVolume','sideVolume'].every(k=>Math.abs(a[k].fit)<Math.abs(a[k].target))
+   advice=(low?'九款平均的滑杆变化量偏小。':'比较九款平均的滑杆变化量。')+change('crownVolume','发顶')+'。'+change('sideVolume','两侧')+'。可在「发型 → 发型轮廓」点「三档同看」，固定头形再调发量。'
+ }else if(p.some(r=>!r.predicted.endsWith(r.hair))){
+   advice='两张照片采用的是同一发型。这组有发型选错的情况。检查头顶和发圈是否被挡住，试着在照片面板中手选发型。'
+ }else if(group==='ef'||group==='kl'){
+   advice='同一个头形在两次拟合中仍有差异。即使关闭头发外缘约束，拍摄角度和阴影也会改变标记位置和面宽估计。'
+ }
+ el('advice').textContent=advice
+ el('advice').hidden=!advice
+}
+function pad2(value){return (value>0?'+':'')+value.toFixed(2)}
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ index=(index+(e.key==='ArrowLeft'?-1:1)+cuts.length)%cuts.length
+ show();e.preventDefault()
+})
+show()
+</script>
+</html>

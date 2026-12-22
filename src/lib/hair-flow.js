@@ -6,7 +6,7 @@ import {fallKeys}from './temple-locks.js'
 import {whorlKeys}from './whorl.js'
 import {crownKeys}from './crown-comb.js'
 import {edgeKeys}from './hairline.js'
-export const flowKeys=['pomade','grooves',...bodyKeys,...crownKeys,...fallKeys,...edgeKeys,...whorlKeys,'taperHeight','frameLength','frameAngle','separation','layers','rootAir','lockSpread','waveSpace','tipTurn','topFlow','templeFlow','napeFlow','taper','fringeDrop']
+export const flowKeys=['earReveal','templeLift','tailArc','tailSwing','sideTuck','partCurve','waveShift','graduation','pomade','grooves',...bodyKeys,...crownKeys,...fallKeys,...edgeKeys,...whorlKeys,'taperHeight','frameLength','frameAngle','separation','layers','rootAir','lockSpread','waveSpace','tipTurn','topFlow','templeFlow','napeFlow','taper','fringeDrop']
 const {abs,cos,sin,sqrt}=Math
 export function styleFlow(data,c,d){
  const rule=k=>c[k]||0
@@ -131,4 +131,3 @@ export function styleFlow(data,c,d){
   }
  }
 }
-

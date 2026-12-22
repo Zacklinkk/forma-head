@@ -32,14 +32,19 @@ export function orientation(plane){
  }
  return out
 }
-export function compareDirection(a,b){
+export function compareDirection(a,b,mirrored=false){
  if(!a||!b)return 0
  let aa=0,bb=0,c=0,w=0
  for(let i=0;i<a.length;i+=K){
-   const gain=Math.min(a[i+2],b[i+2])*(i<135*K?1:.36)
+   // Reflect both the cells and the cross term of the structure tensor.
+   // Mirror images reverse the part but preserve an upright lock.
+   const j=mirrored?i+K*(W-1-2*((i/K)%W)):i
+   // Weight complete rows, or a reflection changes the contribution
+   // of the row crossing the lower cheeks.
+   const gain=Math.min(a[i+2],b[j+2])*(i<10*W*K?1:.62)
    aa+=gain*(a[i]*a[i]+a[i+1]*a[i+1])
-   bb+=gain*(b[i]*b[i]+b[i+1]*b[i+1])
-   c+=gain*(a[i]*b[i]+a[i+1]*b[i+1]);w+=gain
+   bb+=gain*(b[j]*b[j]+b[j+1]*b[j+1])
+   c+=gain*(a[i]*b[j]+a[i+1]*(mirrored?-b[j+1]:b[j+1]));w+=gain
  }
  return clamp(w/1680)*c/Math.sqrt((aa+92000)*(bb+92000))
 }

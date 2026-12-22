@@ -110,9 +110,12 @@ export function resolveGenderState(mode, detected, fallbackFeminine = 0) {
 }
 
 const FEMALE_SECONDARY = {
-  feminine: 0,
-  photoFeminine: 1,
-  browThick: -0.24, browDensity: -0.13, browTailFine: 0.22, browBend: -0.07,
+  // Solve and display the SAME skull, jaw and soft-tissue basis. The older
+  // photoFeminine channel only changed shading and the neck. Keep that
+  // channel readable for previously saved characters, not for new fits.
+  feminine: 1,
+  photoFeminine: 0,
+  browThick: -0.24, browDensity: -0.13, browLight: 0.12, browTailFine: 0.22, browBend: -0.07,
   browK0Y: 0, browK2Y: 0, browK4Up: 0, browK4Down: 0, browK1Tilt: 0, browK2Tilt: 0,
   lashLength: 0.045, lashDensity: 0.17, lashWidth: 0.08, lashLower: -0.12, lashCurl: 0.14,
   neckTension: 0.18, larynx: 0, knit: 0.06, squint: 0.14,
@@ -122,12 +125,12 @@ const FEMALE_SECONDARY = {
 const MALE_SECONDARY = {
   feminine: 0,
   photoFeminine: 0,
-  browThick: 0.38, browDensity: 0.20, browTailFine: -0.06, browBend: -0.09,
+  browThick: 0.38, browDensity: 0.20, browLight: 0, browTailFine: -0.06, browBend: -0.09,
   lashLength: -0.28, lashDensity: -0.12, lashWidth: -0.14, lashLower: -0.18, lashCurl: 0,
   neckTension: 0.34, larynx: 0
 }
 
-export function genderAdjustedBase(old, genderState) {
+export function genderAdjustedBase(old, genderState, enabled) {
   if (!genderState || genderState.fallback) return {...old}
   const wasFemale = ((old.feminine || 0) >= 0.5) || ((old.photoFeminine || 0) >= 0.5)
   const out = {...old}
@@ -137,7 +140,12 @@ export function genderAdjustedBase(old, genderState) {
     Object.assign(out, MALE_SECONDARY)
   } else {
     out.photoFeminine = 0
+    out.feminine = 0
   }
+  // A locked facial shape must keep the same geometry during camera
+  // calibration, fitting, preview and application.
+  if (enabled?.[3] === false) for (const key of GENDER_FACE_EXTRAS) out[key] = old[key] ?? 0
+  if (enabled?.[0] === false) for (const key of GENDER_EYE_EXTRAS) out[key] = old[key] ?? 0
   return out
 }
 

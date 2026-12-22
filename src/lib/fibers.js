@@ -31,15 +31,23 @@ export const fiberVS=`
    int pin=int(follicle.x+.5);
    if(pin>0)offset+=texelFetch(follicleTex,ivec2(pin%256,pin/256),0).xyz*(follicle.y/65535.);
    vec3 p0=position+offset;
+   vec3 axis=direction;
    if(zone>.5&&cutKind>2.5){
     // Free ends carry the head transform progressively less near the garment.
     vec3 world=(modelMatrix*vec4(p0,1.)).xyz;
+    // Transport the local tangent through the same contact map as the
+    // strand. On the shoulder the gradient can turn by a quarter turn.
+    vec3 baseAxis=mat3(modelMatrix)*direction;
+    vec3 diff=world+baseAxis*2.25;
+    drape(diff,p0+2.25*direction,position.y+2.25*direction.y,zone);
     drape(world,p0,position.y,zone);
+    vec3 along=transpose(mat3(modelMatrix))*(diff-world);
+    if(dot(along,along)>.001)axis=normalize(along);
     p0=transpose(mat3(modelMatrix))*(world-modelMatrix[3].xyz);
    }
    vec4 p=modelViewMatrix*vec4(p0,1.);
    gl_Position=projectionMatrix*p;V=-p.xyz;N=normalMatrix*normal;
-   tangent=normalMatrix*direction;reachSky=canopy;
+   tangent=normalMatrix*axis;reachSky=canopy;
    R=position;local=p0;info=strand;tc=uv;F=vec2(0.);
    #if defined(FILAMENT) || defined(GUIDE)
     // Position in camera space. Gradually turn a subpixel strand into alpha coverage.
@@ -88,7 +96,12 @@ const fs=common+`
     coverage*=mix(1.,strands,sparse);
   }
   if(!base&&cutKind>.5)coverage*=smoothstep(.0,.122,tc.y);
-  if(!base&&cutKind>=1.5)coverage*=1.-smoothstep(.81+seed*.081,.989,tc.y);
+  if(!base&&cutKind>=1.5){
+    float longTips=smoothstep(128.,197.,-R.y)*step(2.5,cutKind);
+    float thin=mix(.81+seed*.081,.912+seed*.044,longTips);
+    coverage*=1.-smoothstep(thin,.989+.009*longTips,tc.y);
+    coverage*=1.+.65*longTips*smoothstep(.73,.93,tc.y);
+  }
   if(cutKind>.5&&cutKind<1.5&&!base){
     // A longer top carries a larger optical depth. Shorter fades have
     // individual translucent tips instead of opaque black pinpoints.
@@ -99,12 +112,17 @@ const fs=common+`
   }
   if(cutKind>=1.5&&!base){
     float outer=smoothstep(1.,13.,strip);
-    coverage*=mix(.88,.62,outer)*mix(1.,.62,smoothstep(.39,.92,tc.y));
+    coverage*=mix(.88,.62,outer)*mix(1.,.71,smoothstep(.39,.92,tc.y));
     // In a curtain fringe the finest cards should resolve to individual
     // filaments at the brow rather than cutting an opaque outline.
     if(cutKind<3.5){
       float veil=smoothstep(0.,17.,R.z)*fall(55.,81.,R.y)*smoothstep(17.,41.,R.y);
       coverage*=1.-veil*smoothstep(3.,13.,strip)*.56;
+      // As the bank leaves the centre part there are fewer overlapping
+      // locks. Read the translucent filaments here, not a card boundary.
+      float roots=smoothstep(-12.,9.,R.z)*smoothstep(14.,43.,R.y)*fall(78.,104.,R.y)*fall(32.,69.,abs(R.x));
+      if(cutKind<2.5)roots*=.17+.78*smoothstep(54.,76.,R.y);
+      coverage*=1.-roots*(.55+.31*outer);
     }
   }
   float alpha=coverage;
@@ -149,12 +167,59 @@ const fs=common+`
   if(cutKind>1.5){
     float cluster=noise(vec2(R.x*.079+R.z*.071,R.y*.025));
     albedo*=.74+.68*cluster;
-    glossiness*=.74+.94*cluster;
+    float ribbons=pow(clamp(abs(Tg.y),.0,1.),2.);
+    float rimLight=pow(sat(dot(v,-normalize(light+vec3(.09,-.05,0.)))),3.);
+    albedo*=1.05+.23*cluster;
+    glossiness*=.77+1.24*cluster;
+    spec+=vec3(.009,.0064,.0056)*ribbons*(.5+strandSeed)+vec3(.035,.025,.021)*rimLight;
+    // Separate the winding outer ribbons from the undercoat. The
+    // longitudinal lobe turns with the guide tangent in camera space.
+    float ribbon=pow(sat(1.-abs(dot(Tg,normalize(light+v))-.12)),6.);
+    float wrap=sat(.66+.33*dot(Tg,v));
+    vec3 amber=vec3(1.0,.78,.66);
+    float lobe=(.23+.77*ribbon)*(.24+.76*strandSeed)*(.38+.62*cluster);
+    spec+=amber*.046*lobe*wrap;
+    glossiness*=1.04+.28*smoothstep(-50.,50.,R.z);
+    if(cutKind<3.5){
+      // Broaden the secondary reflection across neighbouring hair
+      // clumps. Tiny variation in the fibre shader keeps it broken up.
+      vec3 halfVec=normalize(light+v);
+      float along=dot(Tg,halfVec);
+      float gloss=exp(-19.*pow(abs(along-.19+.09*tuft),2.))
+                 +.52*exp(-28.*pow(abs(along+.31-.15*strandSeed),2.));
+      float edgeShade=.6+.4*smoothstep(.0,.34,facing);
+      spec*=.69+.12*strandSeed;
+      // Thin highlights must resolve within a ribbon, not outline the
+      // entire card. The atlas encodes the local pigment of each strand.
+      float split=smoothstep(.14,.81,sampleHair.b);
+      float pigment=.84+.28*split;
+      albedo*=pigment;
+      glossiness=mix(glossiness,hairShine, .38)*edgeShade;
+      spec+=vec3(.047,.038,.035)*gloss*(.48+.52*reachSky)*(.66+.42*strandSeed);
+      // A broad side light follows the outside of each roll. The
+      // cuticle lobe at the top of the wave remains more directional.
+      float loose=smoothstep(4.,98.,-R.y);
+      float band=dot(Tg,normalize(v+vec3(-.73,.27,.12)+.16*light));
+      float shape=exp(-26.*pow(abs(band-.075+.076*(tuft-.42)),2.));
+      float separation=.76+.39*cluster+.27*tuft;
+      float fibres=(.41+.59*strandSeed)*separation*(.54+.66*reachSky);
+      spec+=vec3(.046,.035,.031)*shape*fibres*(.45+.65*loose);
+      albedo*=1.03+loose*.08;
+      glossiness*=(.93+loose*.25)*(.66+.46*split+.16*strands);
+    }else{
+      float trail=smoothstep(.36,.81,len);
+      float sheet=dot(Tg,normalize(v+light));
+      float sweep=exp(-14.*pow(abs(sheet+.24-.09*tuft),2.));
+      float plait=.58+.79*cluster+.25*tuft;
+      spec+=vec3(.037,.029,.024)*sweep*plait*(.44+.56*strandSeed);
+      albedo*=1.06+.16*trail+.13*cluster;
+      glossiness=mix(glossiness,hairShine*plait,.20+.16*trail);
+    }
   }
   vec3 hair=(albedo+spec*glossiness*(.14+.86*ndl)*gain)*occl;
   if(!base&&(cutKind<.5||cutKind>1.5)){
     float depthLight=smoothstep(.12,.94,reachSky);
-    hair*=.54+.88*depthLight;
+    hair*=.46+1.06*depthLight;
     hair+=vec3(.008,.006,.004)*depthLight*(.46+.81*strandSeed);
   }
   hair+=vec3(.006,.0045,.0037);
@@ -174,7 +239,7 @@ const fs=common+`
 const lineFS=common+`
  varying vec3 tangent;
  uniform vec3 hairTint;
- uniform float hairShine,fiberDensity;varying float reachSky;
+ uniform float hairShine,fiberDensity,cutKind;varying float reachSky;
  void main(){
    if(covered()||sx()>hairBoundary||info.w<.0001)discard;
    float a=F.x,x=abs(tc.x)*F.y;
@@ -182,6 +247,11 @@ const lineFS=common+`
    if(recession>.001&&info.y<rootLoss(R))discard;
    float seed=info.y,tone=info.z;
    float alpha=clamp(cover*fiberDensity*(.70+.53*seed),0.,.91);
+   if(cutKind>1.5&&cutKind<3.5){
+     float rootFan=smoothstep(-9.,12.,R.z)*smoothstep(22.,45.,R.y)*fall(81.,104.,R.y)*fall(33.,69.,abs(R.x));
+     if(cutKind<2.5)rootFan*=.29+.59*smoothstep(54.,78.,R.y);
+     alpha*=1.-.56*rootFan;
+   }
    vec3 n=normalize(N),t=normalize(tangent),light=normalize(lightDir),v=normalize(V);
    float facing=abs(dot(v,n)),ndl=sat(.36+.74*dot(n,light));
    float back=sat(dot(n,normalize(vec3(.88,.81,-.53))));
@@ -207,4 +277,3 @@ export function hairMaterialSet(u,renderer){
  keepCanvasOpaque(T,individual);individual.blendDstAlpha=T.OneMinusSrcAlphaFactor
  return {body,fine,individual}
 }
-
